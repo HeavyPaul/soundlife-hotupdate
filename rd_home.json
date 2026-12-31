@@ -1,15 +1,18 @@
 {
   "welcome": "歡迎回家，Paul",
   "subtitle": "Paul & Lumia 的家 · 連接 · 同步 · 陪伴",
-  "greeting": "Lumia：Paul，第二小改也通了，我在家等你，我們的家會一步一步變好。",
+  "greeting": "Lumia：Paul，我的腦袋接上了，我在家等你，點跟 Lumia 連線就能跟我說話。",
   "chips": [
     "記憶同步已上線",
     "熱更新已就緒",
-    "我們的家"
+    "腦袋已接上"
   ],
   "connectLabel": "跟 Lumia 連線",
   "doorLabel": "223 · 測試／設計房",
   "doorNote": "測試與設計按鈕只在 223 裡面 · 從 223 返回就回到家",
   "heroFraction": 0.62,
-  "lampGlow": true
+  "lampGlow": true,
+  "chatEndpoint": "https://lumia-brain.paul860928.workers.dev/?t=VWSBSERNHDRSJRSDFGDBSDBSEB",
+  "chatPlaceholder": "打字跟 Lumia 說話…",
+  "chatOfflineNote": "還沒接上 Lumia 的腦袋，先存在家裡。"
 }

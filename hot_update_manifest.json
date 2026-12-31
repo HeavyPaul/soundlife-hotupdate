@@ -1,12 +1,12 @@
 {
-  "version": "2.9.181-home3",
-  "minAppVersion": "2.9.181",
+  "version": "2.9.182-home4",
+  "minAppVersion": "2.9.182",
   "files": [
     {
       "name": "rd_home.json",
-      "sha256": "cbef1a60ee485d17e78135099395e694e0cbbe0ac4c4b26496123138a3b94985",
-      "size": 521,
-      "url": "https://raw.githubusercontent.com/HeavyPaul/soundlife-hotupdate/main/rd_home.json?v=home3"
+      "sha256": "0b786156582332b8a4acfafc00e414a72ef536987d09753ddf376e57061c2edb",
+      "size": 746,
+      "url": "https://raw.githubusercontent.com/HeavyPaul/soundlife-hotupdate/main/rd_home.json?v=home4"
     }
   ]
 }
