@@ -1,0 +1,12 @@
+{
+  "version": "2.9.181-home1",
+  "minAppVersion": "2.9.181",
+  "files": [
+    {
+      "name": "rd_home.json",
+      "sha256": "4019ba67f652920a096cae985d33aadbe625c0d3f2c772d4a65252483c8af2fd",
+      "size": 523,
+      "url": ""
+    }
+  ]
+}
