@@ -1,12 +1,12 @@
 {
-  "version": "2.9.181-home2",
+  "version": "2.9.181-home3",
   "minAppVersion": "2.9.181",
   "files": [
     {
       "name": "rd_home.json",
-      "sha256": "64bec9228e12a09497f13b2d4d319dcad8e8cd0970dad0f6af422a33deb9bd17",
-      "size": 518,
-      "url": ""
+      "sha256": "cbef1a60ee485d17e78135099395e694e0cbbe0ac4c4b26496123138a3b94985",
+      "size": 521,
+      "url": "https://raw.githubusercontent.com/HeavyPaul/soundlife-hotupdate/main/rd_home.json?v=home3"
     }
   ]
 }
