@@ -341,8 +341,8 @@ function separateFamily(dt){
   var kx=1/Math.max(0.80,dispK||dispTarget()); // 2.9.171 dispK near 1
   for(var i=0;i<mem.length;i++)for(var j=i+1;j<mem.length;j++){
     var A=mem[i],B=mem[j];if(!A.w&&!B.w)continue;
-    var rx=(A.pet&&B.pet?0.32:(A.pet||B.pet?0.50:0.58))*kx; // wander16 pets clear of hero feet
-    var rz=A.pet&&B.pet?0.13:(A.pet||B.pet?0.18:0.20); // wander16
+    var rx=(A.pet&&B.pet?0.32:(A.pet||B.pet?0.50:0.58))*kx; // wander17 pets clear of hero feet
+    var rz=A.pet&&B.pet?0.13:(A.pet||B.pet?0.18:0.20); // wander17
     var dx=B.st.x-A.st.x,dz=B.st.z-A.st.z;
     var q=(dx*dx)/(rx*rx)+(dz*dz)/(rz*rz);
     if(q>=1)continue;
@@ -667,7 +667,7 @@ var reactUntil={luna:0,echo:0},reactIdx={luna:0,echo:0,hero:0};
 var waveUntil=0,waveWho='',reactLines=null;
 // 230 Lumia companion: Yuna follows Solar gently when ON.
 // 231 direct: follow|stop|wave|sit|come|left|right|forward|back|to_bed|to_window|to_sofa|to_door|dance
-var compOn=false,compWaveUntil=0,compSit=false,compMode='',compDanceUntil=0,compSide=0; // wander16 side hysteresis
+var compOn=false,compWaveUntil=0,compSit=false,compMode='',compDanceUntil=0,compSide=0; // wander17 side hysteresis
 try{window.__slCompanionSet=function(cmd){
   var cs=heroState.yuna,sol=heroState.solar,t=null;
   compSit=false;
@@ -717,9 +717,9 @@ function _hotStatusText(){ // 192 Paul 18:54: update count / next
   ?((ls==='live')?(_hotLang==='zh'?'自動檢查':_hotLang==='ja'?'自動チェック':'auto-check')
    :(_hotLang==='zh'?'自動檢查 · 回RD開即時':_hotLang==='ja'?'自動チェック · RDでライブ':'auto-check · RD Live'))
   :(_hotLang==='zh'?'回RD點即時＋檢查熱更新':_hotLang==='ja'?'RDでライブ＋熱更新チェック':'RD: Live + Check hot update');
- var head='● wander16 · Tour'; // wander16 short badge, no pill overlap
+ var head='● wander17 · Tour'; // wander17 short badge, no pill overlap
  var _recv=(live&&typeof live.watcherAck==='number')?(' · recv '+live.watcherAck):'';
- return head+' · '+elapsed+'s'+_recv; // wander16 one short line both orientations
+ return head+' · '+elapsed+'s'+_recv; // wander17 one short line both orientations
 }
 function ensureHotBadge(){ // 192: status badge, top-centre, never blocks heroes/taps
   try{
@@ -737,12 +737,12 @@ function ensureHotBadge(){ // 192: status badge, top-centre, never blocks heroes
     if(hotBadgeEl.parentNode!==document.body)document.body.appendChild(hotBadgeEl); // wander9 stay last/top
     var _land=window.innerWidth>window.innerHeight; // wander9 compact in landscape
     hotBadgeEl.style.fontSize='10.5px'; // 196
-    hotBadgeEl.style.top='calc(env(safe-area-inset-top,0px) + '+(_land?54:64)+'px)'; // wander16 below Exit/Tasks/More pills, no overlap
+    hotBadgeEl.style.top='calc(env(safe-area-inset-top,0px) + '+(_land?54:64)+'px)'; // wander17 below Exit/Tasks/More pills, no overlap
     hotBadgeEl.style.zIndex='2147483000';
     hotBadgeEl.style.padding=_land?'2px 8px':'4px 10px';
     hotBadgeEl.style.lineHeight='1.35';
-    hotBadgeEl.style.maxWidth=_land?'min(58vw,460px)':'min(calc(100vw - 24px),430px)'; // wander16 narrower
-    hotBadgeEl.style.display='block';hotBadgeEl.style.visibility='visible';hotBadgeEl.style.opacity=_land?'0.82':'0.92'; // wander16 gentler in landscape
+    hotBadgeEl.style.maxWidth=_land?'min(58vw,460px)':'min(calc(100vw - 24px),430px)'; // wander17 narrower
+    hotBadgeEl.style.display='block';hotBadgeEl.style.visibility='visible';hotBadgeEl.style.opacity=_land?'0.82':'0.92'; // wander17 gentler in landscape
     var nowMs=Date.now();
     if(nowMs-_hotBadgeLast>=240){_hotBadgeLast=nowMs;
       var t=_hotStatusText();if(hotBadgeEl.textContent!==t)hotBadgeEl.textContent=t;}
@@ -956,15 +956,15 @@ function updateInner(now){
       var compFollow=compOn&&cfg[0]==='yuna';
       if(compFollow){
         var _sol=heroState.solar;
-        if(!compSide||Math.abs(cs.x-_sol.x)>0.35)compSide=cs.x<=_sol.x?-1:1; // wander16 no side flip jitter
+        if(!compSide||Math.abs(cs.x-_sol.x)>0.35)compSide=cs.x<=_sol.x?-1:1; // wander17 no side flip jitter
         var _side=compSide;
         var _ft=safeWalkTarget(_sol.x+_side*0.85,_sol.z+0.28);
         cs.tx=_ft.x;cs.tz=_ft.z;cs.wait=0;cs.trip=true;
       }
       var cdx=cs.tx-cs.x,cdz=cs.tz-cs.z,cdist=Math.hypot(cdx,cdz);
       if(cs.wait>0){cs.wait-=dt;}
-      else if(cdist<(compFollow?0.20:0.055)){ // wander16 calmer arrival
-        if(compFollow){cs.wait=0.4;} // wander16
+      else if(cdist<(compFollow?0.20:0.055)){ // wander17 calmer arrival
+        if(compFollow){cs.wait=0.4;} // wander17
         else if(cfg[0]==='yuna'&&compMode){cs.wait=6;compMode='';}
         else if(cs.trip)arrivePause(cs,false);
         else{wanderTarget(cs,false);
@@ -975,10 +975,10 @@ function updateInner(now){
         // Speed floor: pure dist-proportional speed spent seconds
         // creeping the last 20cm (read as not moving). Ease out,
         // but never below a visible stroll until arrival radius.
-        var cSpd=compFollow?Math.min(1.05,Math.max(0.34,cdist*2.2)):Math.min(cs.spd||0.68,Math.max(0.30,cdist*2.6)); // wander16 follow eased, can keep up
+        var cSpd=compFollow?Math.min(1.05,Math.max(0.34,cdist*2.2)):Math.min(cs.spd||0.68,Math.max(0.30,cdist*2.6)); // wander17 follow eased, can keep up
         wantVx=cdx/cdist*cSpd;wantVz=cdz/cdist*cSpd;
       }
-      var ck=dampK(compFollow?2.6:3.2,dt); // wander16 smoother follow accel
+      var ck=dampK(compFollow?2.6:3.2,dt); // wander17 smoother follow accel
       cs.vx+=(wantVx-cs.vx)*ck;cs.vz+=(wantVz-cs.vz)*ck;
       if(Math.hypot(cs.vx,cs.vz)<0.004&&cs.wait>0){cs.vx=0;cs.vz=0;}
       var csPrevX=cs.x,csPrevZ=cs.z;
