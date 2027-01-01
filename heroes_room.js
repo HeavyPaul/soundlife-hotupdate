@@ -670,7 +670,7 @@ var hotBadgeEl=null,hotBadgeT0=Date.now(),_hotBadgeLast=0;
 var _hotLang=(function(){try{var m=location.search.match(/lang=([a-zA-Z_-]+)/);
  var l=(m?m[1]:(navigator.language||'en')).toLowerCase();
  return l.indexOf('zh')===0?'zh':l.indexOf('ja')===0?'ja':'en'}catch(e){return 'en'}})();
-function _hotStatusText(){ // wander7 Paul 18:54: update count / next
+function _hotStatusText(){ // 192 Paul 18:54: update count / next
  // seconds / Lumia link. Dart owns the 45s RD hot-check timer + LIVE
  // state and injects neither here, so JS shows only what it knows
  // (auto-walk elapsed + idle countdown) and says the rest needs 192.
@@ -688,18 +688,18 @@ function _hotStatusText(){ // wander7 Paul 18:54: update count / next
    :(s.nextHotCheckAt?Math.max(0,Math.ceil((s.nextHotCheckAt-Date.now())/1000)):null);
   if(typeof s.hotChecks==='number')parts.push((_hotLang==='zh'?'熱檢查 ':_hotLang==='ja'?'熱チェック ':'Hot checks ')+s.hotChecks+(_hotLang==='zh'?'次':'')+(next!=null?((_hotLang==='zh'?' · 下次檢查 ':_hotLang==='ja'?' · 次回 ':' · next check ')+next+'s'):''));
   if(ls)parts.push((_hotLang==='zh'?'Lumia連線 ':_hotLang==='ja'?'Lumia接続 ':'Lumia link ')+ls+(typeof live.watcherAck==='number'?((_hotLang==='zh'?' · 已收 ':' · received ')+live.watcherAck):''));
- }else parts.push(_hotLang==='zh'?'熱檢查次數/下次秒數/Lumia連線：JS看不到，需192注入'
-  :_hotLang==='ja'?'熱チェック回数/次回秒数/Lumia接続：JSから見えない、192が必要'
-  :'Hot-check count/next/Lumia link: not visible to JS, needs 192');
+ }else parts.push(_hotLang==='zh'?'熱檢查次數/下次秒數/Lumia連線：等待狀態注入…'
+  :_hotLang==='ja'?'熱チェック回数/次回秒数/Lumia接続：状態待ち…'
+  :'Hot-check count/next/Lumia link: waiting for status…');
  var remind=(ls==='live')
   ?(_hotLang==='zh'?'記得回RD點「檢查熱更新」':_hotLang==='ja'?'RDで「熱更新チェック」を忘れずに':'Reminder: in RD tap Check hot update')
   :(_hotLang==='zh'?'記得回RD點「即時給 Lumia 看」＋「檢查熱更新」':_hotLang==='ja'?'RDで「Lumiaにライブ」＋「熱更新チェック」を忘れずに':'Reminder: in RD tap Live for Lumia + Check hot update');
- var head=_hotLang==='zh'?'● 熱更新 wander7 · 自動走巡覽 ON'
-  :_hotLang==='ja'?'● 熱更新 wander7 · 自動歩行ツアー ON'
-  :'● Hot update wander7 · Auto-walk tour ON';
+ var head=_hotLang==='zh'?'● 192 · 自動走巡覽 ON'
+  :_hotLang==='ja'?'● 192 · 自動歩行ツアー ON'
+  :'● 192 · Auto-walk tour ON';
  return head+'\n'+parts.join(' · ')+'\n'+remind;
 }
-function ensureHotBadge(){ // wander7: status badge, top-centre, never blocks heroes/taps
+function ensureHotBadge(){ // 192: status badge, top-centre, never blocks heroes/taps
   try{
     if(!hotBadgeEl)hotBadgeEl=document.getElementById('sl-hot-badge');
     if(!hotBadgeEl){
