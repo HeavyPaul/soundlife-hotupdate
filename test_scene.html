@@ -39,8 +39,10 @@ body.rd-close #rdcoverlbl{display:none}
 #rdmarkbar{top:calc(env(safe-area-inset-top,0px) + 56px);width:74px;gap:4px}
 #rdmarkbar button{min-height:36px;font-size:11.5px;padding:4px 2px}
 #rdsummary{font-size:12px;max-height:44%}body.rd-close #rdcoverimg{height:44px}}
+#hotbadge{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);left:50%;transform:translateX(-50%);z-index:8;pointer-events:none;background:rgba(4,47,46,.88);color:#eafff8;border:1.5px solid #2dd4bf;border-radius:999px;padding:5px 12px;font-size:12.5px;font-weight:800;white-space:nowrap;max-width:58vw;overflow:hidden;text-overflow:ellipsis;box-shadow:0 2px 10px rgba(0,0,0,.35)} /* wander5 Paul: visible hot-update + auto-walk badge */
+#hotbadge::first-letter{color:#4ade80}
 </style></head><body>
-<button id="pick">☰ 223</button><div id="panel"><div class="cap" id="rdcaplbl">223 · 測試／設計房</div><!--2.9.178 Paul screenshot: too many buttons, unclear start. ONE clear Start; everything else grouped/hidden under More tools.--><button id="b-rdall">▶ Start 223 Test + Record</button><details id="rd-more"><summary>More tools</summary><div id="barrd"><button id="rd-yuna">Yuna</button><button id="rd-solar">Solar</button><button id="rd-yuna1">Bald Yuna</button><button id="rd-solar1">Bald Solar</button></div><button id="b-rd">▶ RD 3D Auto Tour</button><button id="b-rdrerun">↻ Rerun only selected + Record</button><div id="barrd2" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px"><button id="rd-long">Long test</button><button id="rd-turn">Slow turn</button><button id="rd-guide">Angle guide</button></div><div id="bar"><button id="b-yuna">Yuna</button><button id="b-solar">Solar</button><button id="b-yuna1">Bald Yuna</button><button id="b-solar1">Bald Solar</button><button id="b-luna">🐱 Luna</button><button id="b-echo">🐶 Echo</button></div><div id="bar2"><button id="b-starry">✦ Starry: Off</button><button id="b-zout">－ Zoom out</button><button id="b-zin">＋ Zoom in</button><button id="b-zreset">Reset view</button></div><div class="cap">Filming test</div><div id="bar3"><button id="b-front">Front</button><button id="b-side">Side</button><button id="b-back">Back</button><button id="b-stand">Stand</button><button id="b-walk">Walk</button><button id="b-run">Run</button><button id="b-petfree">Pets free: Off</button><button id="b-zoomcheck">Zoom check</button><button id="b-reset">Reset all</button></div></details></div><div id="loading"><div class="spin"></div><div>Heroes and pets are getting ready…</div></div>
+<button id="pick">☰ 223</button><div id="hotbadge">● Hot update wander5 · Auto-walk ON</div><div id="panel"><div class="cap" id="rdcaplbl">223 · 測試／設計房</div><!--2.9.178 Paul screenshot: too many buttons, unclear start. ONE clear Start; everything else grouped/hidden under More tools.--><button id="b-rdall">▶ Start 223 Test + Record</button><details id="rd-more"><summary>More tools</summary><div id="barrd"><button id="rd-yuna">Yuna</button><button id="rd-solar">Solar</button><button id="rd-yuna1">Bald Yuna</button><button id="rd-solar1">Bald Solar</button></div><button id="b-rd">▶ RD 3D Auto Tour</button><button id="b-qtour">▶ Quick tour · 4 heroes · 3s angles</button><button id="b-rdrerun">↻ Rerun only selected + Record</button><div id="barrd2" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px"><button id="rd-long">Long test</button><button id="rd-turn">Slow turn</button><button id="rd-guide">Angle guide</button></div><div id="bar"><button id="b-yuna">Yuna</button><button id="b-solar">Solar</button><button id="b-yuna1">Bald Yuna</button><button id="b-solar1">Bald Solar</button><button id="b-luna">🐱 Luna</button><button id="b-echo">🐶 Echo</button></div><div id="bar2"><button id="b-starry">✦ Starry: Off</button><button id="b-zout">－ Zoom out</button><button id="b-zin">＋ Zoom in</button><button id="b-zreset">Reset view</button></div><div class="cap">Filming test</div><div id="bar3"><button id="b-front">Front</button><button id="b-side">Side</button><button id="b-back">Back</button><button id="b-stand">Stand</button><button id="b-walk">Walk</button><button id="b-run">Run</button><button id="b-petfree">Pets free: Off</button><button id="b-zoomcheck">Zoom check</button><button id="b-reset">Reset all</button></div></details></div><div id="loading"><div class="spin"></div><div>Heroes and pets are getting ready…</div></div>
 <div id="rdcap"><span id="rdtxt"></span><div id="rdbar"><div id="rdfill"></div></div></div><button id="rdstop">■ Stop</button><div id="rdhud"><div class="card"><img id="rdcoverimg" alt=""><div id="rdcoverlbl"></div><div id="rdnow"></div></div><div class="card" id="rdcheck"></div><div class="card"><div id="rdfps"></div><div id="rdmarks"></div></div></div><div id="rdmarkbar"><button id="rdm-circle">◎ Mark</button><button id="rdm-head">Head</button><button id="rdm-hand">Hand</button><button id="rdm-feet">Feet</button><button id="rdm-skirt">Skirt</button><button id="rdm-other">Other</button></div><div id="rdcircle"><span id="rdcirclelbl"></span></div><div id="rdsummary"></div><canvas id="c"></canvas><script src="hero_frames.js?v=29174"></script><script>
 // UI labels follow app language (Paul: English is English, Chinese is
 // Chinese, Japanese is Japanese -- never mixed). Dart passes ?lang=xx;
@@ -48,11 +50,11 @@ body.rd-close #rdcoverlbl{display:none}
 var LANG=(function(){try{var m=location.search.match(/lang=([a-zA-Z_-]+)/);
  var l=(m?m[1]:(navigator.language||'en')).toLowerCase();
  return l.indexOf('zh')===0?'zh':l.indexOf('ja')===0?'ja':'en'}catch(e){return 'en'}})();
-var LBL={en:{pick:'☰ 223',baldY:'Bald Yuna (test)',baldS:'Bald Solar (test)',starryOff:'✦ Starry: Off',starryOn:'✦ Starry: On',zoomOut:'－ Zoom out',zoomIn:'＋ Zoom in',resetView:'Reset view',shoot:'Filming test',front:'Front',side:'Side',back:'Back',stand:'Stand',walk:'Walk',run:'Run',petFreeOff:'Pets free: Off',petFreeOn:'Pets free: On',zoomCheck:'Zoom check',resetAll:'Reset all',loading:'Heroes and pets are getting ready…',prompt:'Tap Select (top left) to show heroes and pets',joy:'Joystick',petHi:'♥ Happy to see you!',baseRef:'Bald base · module reference',rd:'223 · 測試／設計房',rdGo:'▶ RD 3D Auto Tour',rdAll:'▶ Start 223 Test + Record',rdAllDone:'RD All done ✓ recording sent',rdStop:'■ Stop',rdStopAll:'■ Stop tour + recording',rdDone:'RD 3D done ✓',rdLong:'Long test',rdTurn:'Slow turn',rdGuide:'Angle guide',rdSteps:['Front · full body','Face & hands close-up','Right side','Back','Left side','Walk toward camera','Walk away · back','Run · side','Run · front','Feet & skirt close-up','Front · full body']},
-zh:{pick:'☰ 223',baldY:'光頭Yuna（測試底）',baldS:'光頭Solar（測試底）',starryOff:'✦ 星空裝：關',starryOn:'✦ 星空裝：開',zoomOut:'－ 縮小',zoomIn:'＋ 放大',resetView:'重置視角',shoot:'拍攝測試',front:'正面',side:'側面',back:'背面',stand:'站立',walk:'走路',run:'跑步',petFreeOff:'寵物自由：關',petFreeOn:'寵物自由：開',zoomCheck:'放大檢查',resetAll:'全部重置',loading:'主角和寵物準備中…',prompt:'點左上角選擇，顯示主角和寵物',joy:'搖桿',petHi:'♥ 看到你好開心！',baseRef:'光頭底座 · 模組參考',rd:'223 · 測試／設計房',rdGo:'▶ RD 3D 自動巡演',rdAll:'▶ 開始 223 測試＋錄影',rdAllDone:'RD 全自動完成 ✓ 錄影已送出',rdStop:'■ 停止',rdStopAll:'■ ツアー＋録画を停止',rdDone:'RD 3D 完成 ✓',rdLong:'長測試',rdTurn:'慢轉',rdGuide:'角度指南',rdSteps:['正面 · 全身','臉和手特寫','右側面','背面','左側面','向鏡頭走來','背向走遠','側面跑步','正面跑步','腳和裙子特寫','正面 · 全身']},
-ja:{pick:'☰ 223',baldY:'坊主Yuna（テスト）',baldS:'坊主Solar（テスト）',starryOff:'✦ 星空：オフ',starryOn:'✦ 星空：オン',zoomOut:'－ 縮小',zoomIn:'＋ 拡大',resetView:'視点リセット',shoot:'撮影テスト',front:'正面',side:'横',back:'背面',stand:'立つ',walk:'歩く',run:'走る',petFreeOff:'ペット自由：オフ',petFreeOn:'ペット自由：オン',zoomCheck:'拡大チェック',resetAll:'全部リセット',loading:'ヒーローとペットを準備中…',prompt:'左上の選択をタップして表示',joy:'スティック',petHi:'♥ 会えてうれしい！',baseRef:'坊主ベース · モジュール基準',rd:'223 · 測試／設計房',rdGo:'▶ RD 3D 自動ツアー',rdAll:'▶ 223テスト開始＋録画',rdAllDone:'RD 全自動完了 ✓ 録画送信済み',rdStop:'■ 停止',rdStopAll:'■ ツアー＋録画を停止',rdDone:'RD 3D 完了 ✓',rdLong:'ロング',rdTurn:'ゆっくり回転',rdGuide:'角度ガイド',rdSteps:['正面 · 全身','顔と手アップ','右横','背面','左横','カメラへ歩く','背を向けて歩く','横向きラン','正面ラン','足とスカートアップ','正面 · 全身']}}[LANG];
+var LBL={en:{pick:'☰ 223',badge:'● Hot update wander5 · Auto-walk ON',baldY:'Bald Yuna (test)',baldS:'Bald Solar (test)',starryOff:'✦ Starry: Off',starryOn:'✦ Starry: On',zoomOut:'－ Zoom out',zoomIn:'＋ Zoom in',resetView:'Reset view',shoot:'Filming test',front:'Front',side:'Side',back:'Back',stand:'Stand',walk:'Walk',run:'Run',petFreeOff:'Pets free: Off',petFreeOn:'Pets free: On',zoomCheck:'Zoom check',resetAll:'Reset all',loading:'Heroes and pets are getting ready…',prompt:'Tap Select (top left) to show heroes and pets',joy:'Joystick',petHi:'♥ Happy to see you!',baseRef:'Bald base · module reference',rd:'223 · 測試／設計房',rdGo:'▶ RD 3D Auto Tour',rdAll:'▶ Start 223 Test + Record',rdAllDone:'RD All done ✓ recording sent',rdStop:'■ Stop',rdStopAll:'■ Stop tour + recording',rdDone:'RD 3D done ✓',rdLong:'Long test',rdTurn:'Slow turn',rdGuide:'Angle guide',rdSteps:['Front · full body','Face & hands close-up','Right side','Back','Left side','Walk toward camera','Walk away · back','Run · side','Run · front','Feet & skirt close-up','Front · full body']},
+zh:{pick:'☰ 223',badge:'● 熱更新 wander5 · 自動走 ON',baldY:'光頭Yuna（測試底）',baldS:'光頭Solar（測試底）',starryOff:'✦ 星空裝：關',starryOn:'✦ 星空裝：開',zoomOut:'－ 縮小',zoomIn:'＋ 放大',resetView:'重置視角',shoot:'拍攝測試',front:'正面',side:'側面',back:'背面',stand:'站立',walk:'走路',run:'跑步',petFreeOff:'寵物自由：關',petFreeOn:'寵物自由：開',zoomCheck:'放大檢查',resetAll:'全部重置',loading:'主角和寵物準備中…',prompt:'點左上角選擇，顯示主角和寵物',joy:'搖桿',petHi:'♥ 看到你好開心！',baseRef:'光頭底座 · 模組參考',rd:'223 · 測試／設計房',rdGo:'▶ RD 3D 自動巡演',rdAll:'▶ 開始 223 測試＋錄影',rdAllDone:'RD 全自動完成 ✓ 錄影已送出',rdStop:'■ 停止',rdStopAll:'■ ツアー＋録画を停止',rdDone:'RD 3D 完成 ✓',rdLong:'長測試',rdTurn:'慢轉',rdGuide:'角度指南',rdSteps:['正面 · 全身','臉和手特寫','右側面','背面','左側面','向鏡頭走來','背向走遠','側面跑步','正面跑步','腳和裙子特寫','正面 · 全身']},
+ja:{pick:'☰ 223',badge:'● 熱更新 wander5 · 自動歩行 ON',baldY:'坊主Yuna（テスト）',baldS:'坊主Solar（テスト）',starryOff:'✦ 星空：オフ',starryOn:'✦ 星空：オン',zoomOut:'－ 縮小',zoomIn:'＋ 拡大',resetView:'視点リセット',shoot:'撮影テスト',front:'正面',side:'横',back:'背面',stand:'立つ',walk:'歩く',run:'走る',petFreeOff:'ペット自由：オフ',petFreeOn:'ペット自由：オン',zoomCheck:'拡大チェック',resetAll:'全部リセット',loading:'ヒーローとペットを準備中…',prompt:'左上の選択をタップして表示',joy:'スティック',petHi:'♥ 会えてうれしい！',baseRef:'坊主ベース · モジュール基準',rd:'223 · 測試／設計房',rdGo:'▶ RD 3D 自動ツアー',rdAll:'▶ 223テスト開始＋録画',rdAllDone:'RD 全自動完了 ✓ 録画送信済み',rdStop:'■ 停止',rdStopAll:'■ ツアー＋録画を停止',rdDone:'RD 3D 完了 ✓',rdLong:'ロング',rdTurn:'ゆっくり回転',rdGuide:'角度ガイド',rdSteps:['正面 · 全身','顔と手アップ','右横','背面','左横','カメラへ歩く','背を向けて歩く','横向きラン','正面ラン','足とスカートアップ','正面 · 全身']}}[LANG];
 function setLbl(id,t){var e=document.getElementById(id);if(e)e.textContent=t}
-setLbl('pick',LBL.pick);setLbl('b-yuna1',LBL.baldY);setLbl('b-solar1',LBL.baldS);
+setLbl('pick',LBL.pick);setLbl('hotbadge',LBL.badge);setLbl('b-yuna1',LBL.baldY);setLbl('b-solar1',LBL.baldS);
 setLbl('b-starry',LBL.starryOff);setLbl('b-zout',LBL.zoomOut);setLbl('b-zin',LBL.zoomIn);
 setLbl('b-zreset',LBL.resetView);setLbl('b-front',LBL.front);setLbl('b-side',LBL.side);
 setLbl('b-back',LBL.back);setLbl('b-stand',LBL.stand);setLbl('b-walk',LBL.walk);
@@ -623,6 +625,52 @@ document.getElementById('rd-long').onclick=function(){rdLong=!rdLong;this.classN
 document.getElementById('rd-turn').onclick=function(){rdSlowTurn=!rdSlowTurn;this.className=rdSlowTurn?'on':''};
 document.getElementById('rd-guide').className='on';
 document.getElementById('rd-guide').onclick=function(){rdGuide=!rdGuide;this.className=rdGuide?'on':''};
+
+// wander5 Paul idea 18:28: quick auto tour -- every hero incl. bald,
+// ~3s per angle, zoom in/out, then back to the family. JS-only inside
+// 223 (no RdBridge post: that starts recording/landscape/3D plan in
+// Dart; jumping to the 3D world for 10s needs a Dart step, next APK).
+var qTour=null;
+function qTourStop(restore){
+ if(!qTour)return;qTour=null;
+ if(restore){rdSoloMode=false;shown.yuna=true;shown.solar=true;
+  shown.yuna1=false;shown.solar1=false;shownPet.luna=true;shownPet.echo=true;
+  ['yuna','solar','luna','echo'].forEach(function(w){document.getElementById('b-'+w).className='on'});
+  ['yuna1','solar1'].forEach(function(w){document.getElementById('b-'+w).className=''});
+  testSel='yuna';faceTo(0);setGait(0);zoom=1;camX=0;camY=0;x=.5;y=.76;}
+}
+function qTourStart(){
+ if(rdOn)return;
+ ['yuna','solar','yuna1','solar1'].forEach(queueHeroFrames);
+ qTour={queue:['yuna','solar','yuna1','solar1'],step:QTOUR_STEPS.length,t0:0}; // wander5 first Next solos Yuna
+ document.getElementById('panel').classList.remove('open');
+ qTourNext(performance.now());
+}
+var QTOUR_STEPS=[[3,0,0,1],[3,90,1,1.35],[3,180,0,1.15],[3,-90,0,1.6],[3,0,0,2.1]]; // dur,face,gait,zoom
+function qTourNext(now){
+ if(!qTour)return;
+ qTour.step++;
+ if(qTour.step>=QTOUR_STEPS.length){
+  if(!qTour.queue.length){qTourStop(true);return}
+  var who=qTour.queue.shift();qTour.step=0;
+  rdSolo(who); // solo centred, pets hidden, frames queued
+ }
+ var st=QTOUR_STEPS[qTour.step];qTour.t0=now;
+ faceTo(st[1]);setGait(st[2]);qTour.zoomT=st[3];
+}
+function qTourTick(now){
+ if(!qTour)return;
+ if(rdOn){qTour=null;return} // RD tour takes over
+ if(joy.x||joy.y){qTourStop(true);return} // Paul grabs stick: tour ends, family back
+ var st=QTOUR_STEPS[qTour.step];
+ var k=1-Math.exp(-Math.min(.25,Math.max(.008,(now-(qTourTick._l||now))/1000))*2.6);
+ qTourTick._l=now;
+ var _pz=zoom;zoom+=(qTour.zoomT-zoom)*k;
+ if((_pz>1.25)!==(zoom>1.25))rs();
+ camX+=(0-camX)*k;camY+=(0-camY)*k;x+=(.5-x)*k;y+=(.76-y)*k;
+ if((now-qTour.t0)/1000>=st[0])qTourNext(now);
+}
+document.getElementById('b-qtour').onclick=qTourStart;
 document.getElementById('b-rd').onclick=function(){rdAllQueue=null;rdAllMode=false;rdRerunMode=false;rdResetFlow();rdStart()};
 document.getElementById('b-rdall').onclick=rdAllStart; // 2.9.157 Paul one-tap all
 document.getElementById('b-rdrerun').onclick=rdRerunStart; // 2.9.162 only the bad one
@@ -892,13 +940,21 @@ function drawShadow(px,py,rx,ry,bob){ // shadow centre py-2, touching feet
 // vertically instead of sliding off the body. Drawn after all sprites.
 function drawLabels(labels){
  if(!labels.length)return;
- var sorted=labels.slice().sort(function(a,b){return a.x-b.x});
- var lastX=-1e9,lastLevel=0;
+ // wander5 (Paul video 18:29): labels floated far above heads and the
+ // JS pill stayed at the feet as a huge empty dark pill, because the
+ // Dart injection (test_world_page.dart) intercepts fillText for
+ // hero/pet/base names, moves the text above the head and draws its
+ // own solid pill there. Fix JS-side: anchor each label just above
+ // the ACTUAL head (lb.y = headTop), pre-compensate the injection's
+ // relocation so the text lands exactly there, and skip the JS pill
+ // when the injection is present (it draws the pill). Without the
+ // injection (browser preview) draw the pill at the label itself.
+ var injected=false;
+ try{injected=String(CanvasRenderingContext2D.prototype.fillText).indexOf('042f2e')>=0}catch(e){}
+ var hhD=Math.min(H*0.46,W*1.05)*0.82;if(W>H)hhD=Math.min(hhD,H*0.58); // Dart estimate
  ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';
- sorted.forEach(function(lb){
-  var level=(Math.abs(lb.x-lastX)<92)?(lastLevel?0:1):0; // room-hotfix labels stagger wider
-  lastX=lb.x;lastLevel=level;
-  var fs=lb.pet?15:16; // wander1 labels solid bigger
+ labels.forEach(function(lb){
+  var fs=lb.pet?15:16;
   ctx.font='bold '+fs+'px sans-serif';
   var tw=ctx.measureText(lb.t).width;
   if(lb.sub){ctx.font='bold 11px sans-serif';
@@ -906,16 +962,25 @@ function drawLabels(labels){
    ctx.font='bold '+fs+'px sans-serif'}
   var pw=tw+18,ph=lb.sub?fs+11+14:fs+9;
   var cx=Math.max(pw/2+4,Math.min(W-pw/2-4,lb.x));
-  var cy=lb.y+(lb.sub?7:0)+level*25;
-  ctx.fillStyle='#042f2e'; // wander1 fully solid teal pill
-  ctx.beginPath();
-  if(ctx.roundRect)ctx.roundRect(cx-pw/2,cy-ph/2,pw,ph,ph/2);
-  else ctx.rect(cx-pw/2,cy-ph/2,pw,ph);
-  ctx.fill();
+  var cy=Math.max(ph/2+4,lb.y-14); // pill centre 14px above head top: attached, not floating
+  if(!injected){
+   ctx.fillStyle='#042f2e';
+   ctx.beginPath();
+   if(ctx.roundRect)ctx.roundRect(cx-pw/2,cy-ph/2,pw,ph,ph/2);
+   else ctx.rect(cx-pw/2,cy-ph/2,pw,ph);
+   ctx.fill();
+  }
   ctx.fillStyle='#ffffff';
-  ctx.fillText(lb.t,cx,lb.sub?cy-8:cy+1);
+  // Injection relocation (Dart): hero yOut=yIn-48-hhD, pet
+  // yOut=yIn-48-min(120,H*.22), base yOut=yIn-46-hhD. Invert it.
+  var yIn=cy+1;
+  if(injected)yIn=lb.pet?cy+1+48+Math.min(120,H*0.22):cy+1+48+hhD;
+  ctx.fillText(lb.t,cx,lb.sub?yIn-8:yIn);
   if(lb.sub){ctx.font='bold 11px sans-serif';
-   ctx.fillStyle='rgba(234,255,248,.85)';ctx.fillText(lb.sub,cx,cy+10)}
+   ctx.fillStyle='rgba(234,255,248,.85)';
+   var ySub=cy+10;
+   if(injected)ySub=cy+10+46+hhD;
+   ctx.fillText(lb.sub,cx,ySub)}
  });
  ctx.restore();
 }
@@ -926,7 +991,7 @@ function heroCenters(list,step2){return list.map(function(who){
  var off=rdSoloMode?0:((who==='yuna'||who==='yuna1')?-0.5:0.5)*step2;
  var st=tState[who],isSel=slotOf(who)===slotOf(testSel);
  return {who:who,st:st,isSel:isSel,
-  cx:isSel?x+off:st.ax+st.ox,cy:isSel?y:st.ay+st.oy};});}
+  cx:isSel?x+off+st.ox:st.ax+st.ox,cy:isSel?y+st.oy:st.ay+st.oy};});} // wander5 selected stroll offset counts (was ignored: heroes passed through)
 function ellipsePush(dx,dy,rx,ry){
  var q=(dx*dx)/(rx*rx)+(dy*dy)/(ry*ry);
  if(q>=1)return null;
@@ -936,18 +1001,24 @@ function ellipsePush(dx,dy,rx,ry){
  if(m>cap){px*=cap/m;py*=cap/m}
  return {x:px,y:py};}
 function applySeparation(centers){
+ // wander5: ellipse .16 -> .30 wide (sprite bodies are ~.5 wide in
+ // portrait; .16 let heroes overlap/pass through, Paul video).
+ // Both heroes stroll now, so both get pushed -- except a hero Paul
+ // is actively driving (joystick/gait/RD), who is never fought.
+ var driven=moving||testGait>0||rdOn||rdSoloMode;
  for(var i=0;i<centers.length;i++)for(var j=0;j<centers.length;j++){
-  if(i===j||centers[i].isSel)continue;
+  if(i===j||(centers[i].isSel&&driven))continue;
   var a=centers[i],b=centers[j];
-  var p=ellipsePush(a.cx-b.cx,a.cy-b.cy,.16,.05);
+  var p=ellipsePush(a.cx-b.cx,a.cy-b.cy,.30,.07);
   if(p){a.st.ox+=p.x;a.st.oy+=p.y;a.cx+=p.x;a.cy+=p.y;
    a.st.oy=Math.max(.64-a.st.ay,Math.min(.87-a.st.ay,a.st.oy));
    a.st.ox=Math.max(.08-a.st.ax,Math.min(.92-a.st.ax,a.st.ox));}}
  ['luna','echo'].forEach(function(w){if(!shownPet[w])return;var ps=petState[w];
   centers.forEach(function(c){
-   var p=ellipsePush(ps.x-c.cx,ps.y-c.cy,.155,.05) // room-hotfix pets clear of hero bodies;
+   var p=ellipsePush(ps.x-c.cx,ps.y-c.cy,.22,.06) // wander5 pets clear of hero bodies (was .155: Echo on legs);
    if(p){ps.x+=p.x;ps.y+=p.y}});
-  ps.x=Math.max(.24,Math.min(.76,ps.x)); // room2 pet sprite half-width inside screen
+  var _lane=w=='luna'?[.20,.47]:[.53,.80]; // wander5 own lane
+  ps.x=Math.max(_lane[0],Math.min(_lane[1],ps.x));
   ps.y=Math.max(.64,Math.min(.82,ps.y));});
 }
 function petItem(who,now,dt,labelList,centers){
@@ -961,10 +1032,10 @@ function petItem(who,now,dt,labelList,centers){
   else{
    tx=ps.wx;ty=ps.wy;
    if(Math.hypot(tx-ps.x,(ty-ps.y)*1.6)<.02){
-    ps.wait=.35+rnd()*.9; // wander3 short pause, pets keep living
+    ps.wait=.25+rnd()*.6; // wander4 shorter pause, pets keep living
     // 2.9.164 wander target rejects hero ellipses (no walking into legs)
     for(var tr=0;tr<5;tr++){
-     ps.wx=petFree?(.24+rnd()*.52):Math.max(.24,Math.min(.76,(who=='luna'?.30:.70)+(rnd()-.5)*.24)); // room2 wander inside
+     ps.wx=who=='luna'?(.22+rnd()*.23):(.55+rnd()*.23); // wander5 own-lane wander target (Luna left, Echo right)
      ps.wy=.64+rnd()*.16; // feet below horizon .62
      var clash=false;
      (centers||[]).forEach(function(c){
@@ -975,11 +1046,11 @@ function petItem(who,now,dt,labelList,centers){
    }
   }
  }
- ps.x=Math.max(.24,Math.min(.76,ps.x));ps.y=Math.max(.64,Math.min(.82,ps.y)); // room2 clamp
+ var _pl=who=='luna'?[.20,.47]:[.53,.80];ps.x=Math.max(_pl[0],Math.min(_pl[1],ps.x));ps.y=Math.max(.64,Math.min(.82,ps.y)); // wander5 lane clamp
  var dx=tx-ps.x,dy=(ty-ps.y)*1.6,dist=Math.hypot(dx,dy);
  var speed=0;
  if(dist>.008){
-  var vmax=(run?.30:.17)*Math.max(.62,Math.min(1,(W/H)/.85)); // wander3 visible trot (was .64 zip-then-sit, read as no walk)
+  var vmax=(run?.42:.26)*Math.max(.62,Math.min(1,(W/H)/.85)); // wander4 Paul: faster pet trot
   // 2.9.152 no teleport-to-hero (was linked/anchored jump)
   var step=Math.min(dist,vmax*dt*(1.0+Math.min(1.5,dist*6.5)));
   ps.x+=dx/dist*step;ps.y+=dy/1.6/dist*step;speed=step/Math.max(dt,.001);
@@ -990,7 +1061,7 @@ function petItem(who,now,dt,labelList,centers){
   ps.face=norm180(ps.face+stp);
   var cand=Math.abs(ps.face)<=45?'front':ps.face>45&&ps.face<=135?'right':ps.face<-45&&ps.face>=-135?'left':'back';
   if(cand!=ps.dir&&Math.abs(norm180(ps.face-CENTERS[cand]))<30)ps.dir=cand; // face travel dir early: no front-facing slide
-  ps.phase+=dt*(speed>.26?12:8.5);
+  ps.phase+=dt*(speed>.34?14:11);
   ps.idle=0;
  }else{
   ps.idle+=dt;
@@ -1018,7 +1089,7 @@ function petItem(who,now,dt,labelList,centers){
  else if(mode=='happy')bob=Math.abs(Math.sin((ps.happy-now)/1180*Math.PI*2.5))*15;
  else if(mode=='sleep')bob=Math.sin(now/900+ps.seed)*0.8;
  ps.sx=px;ps.sy=py-hh*.45;ps.sr=hh*.55;
- labelList.push({t:who=='luna'?'Luna':'Echo',x:px,y:py+16,pet:true}); // 2.9.164 feet-centre anchor, no +-26
+ labelList.push({t:who=='luna'?'Luna':'Echo',x:px,y:py-hh,pet:true}); // wander5 head-top anchor (was feet: label detached)
  return {py:py,draw:function(){
   drawShadow(px,py,hh*.46,hh*.09,bob); // 2.9.164 feathered, centre py-2
   if(im&&im.complete&&im.naturalWidth){
@@ -1075,7 +1146,7 @@ function heroItem(who,idx,now,dt,heroBase,step2,widthK,jog,labelList){
  // at constant visible speed whenever nobody is driving them (selected
  // included, 223 only; joystick/gait/RD tour take over instantly and
  // the stroll offset eases back, no snap). Targets are always far.
- var selIdle=isSel&&!moving&&testGait===0&&!rdOn&&!rdSoloMode;
+ var selIdle=isSel&&!moving&&testGait===0&&!rdOn&&!rdSoloMode&&!qTour;
  if(isSel){st.ax=x+off;st.ay=y;
   if(!selIdle){var _ek=1-Math.exp(-6*dt);st.ox+=(0-st.ox)*_ek;st.oy+=(0-st.oy)*_ek}}
  if(!isSel||selIdle){
@@ -1083,18 +1154,23 @@ function heroItem(who,idx,now,dt,heroBase,step2,widthK,jog,labelList){
   if(st.wait>0)st.wait-=dt;
   else if(Math.hypot(cdx,cdy)<.008){
    var _intent=['stroll','stroll','approach','stroll','stroll','approach','stroll','look'][Math.floor(rnd()*8)%8];st.intent=_intent;
-   if(_intent==='look'){st.wait=.8+rnd()*.7;st.dir=rnd()<.5?'left':'right';st.tx=st.ox;st.ty=st.oy}
-   else if(_intent==='approach'){st.wait=0;st.tx=(st.ax<.5?1:-1)*(.09+rnd()*.05);st.ty=(rnd()-.5)*.06;
-    if(Math.abs(st.tx-st.ox)<.12)st.tx=-st.tx}
+   if(_intent==='look'){st.wait=.5+rnd()*.5;st.dir=rnd()<.5?'left':'right';st.tx=st.ox;st.ty=st.oy}
+   else if(_intent==='approach'){st.wait=0;st.tx=(st.ax<.5?1:-1)*(.07+rnd()*.03); // wander5 approach to lane edge only
+    st.ty=(st.ax<.5?.055:-.035)+(rnd()-.5)*.02; // depth offset: pass front/back, never through
+    if(Math.abs(st.tx-st.ox)<.10)st.tx=-st.tx}
    else{st.wait=0;var _side=st.ox>.02?-1:st.ox<-.02?1:(rnd()<.5?-1:1);
     st.tx=_side*(.10+rnd()*.06);st.ty=(rnd()-.5)*.09}
-   st.tx=Math.max(-.16,Math.min(.16,st.tx));st.ty=Math.max(-.06,Math.min(.08,st.ty))}
+   // wander5 own lane: centre never crosses midline (Yuna <=.42, Solar >=.58)
+   var _laneMax=st.ax<.5?.42-st.ax:st.ax-.58;
+   st.tx=Math.max(-.16,Math.min(.16,st.tx));
+   if(st.ax<.5)st.tx=Math.min(st.tx,_laneMax);else st.tx=Math.max(st.tx,-_laneMax);
+   st.ty=Math.max(-.06,Math.min(.08,st.ty))}
   if(st.wait<=0){cdx=st.tx-st.ox;cdy=st.ty-st.oy;
-   var _cd=Math.hypot(cdx,cdy),_step=Math.min(_cd,dt*.062); // constant speed ~.062 width/s
+   var _cd=Math.hypot(cdx,cdy),_step=Math.min(_cd,dt*.124); // wander4 Paul: wander3 too slow, 2x constant speed ~.124 width/s
    if(_cd>.001){st.ox+=cdx/_cd*_step;st.oy+=cdy/_cd*_step}
    cMoving=_cd>.008;
    if(cMoving){st.dir=Math.abs(cdy*1.6)>Math.abs(cdx)?(cdy<0?'back':'front'):(cdx<0?'left':'right');
-    st.phase+=dt*6.0}}
+    st.phase+=dt*10.0}}
  }
  var idleOn=isSel&&!moving&&testGait===0&&faceTarget===null&&dir==='front';
  var il=idleStep(who,dt,idleOn);
@@ -1125,8 +1201,8 @@ function heroItem(who,idx,now,dt,heroBase,step2,widthK,jog,labelList){
   frameWait=key!==who+'_front';key=who+'_front'} // 2.9.170 honest: front stand-in is labelled, never faked as turned
  var myDir=dir,myRun=run;
  dir=savedDir;run=savedRun;
- var amp=isSel?(testGait===3?0:(moving?(run?1:(jog?.82:.52)):(selIdle&&cMoving?.55:0))):(cMoving?.55:0); // wander3 clearer leg swing while strolling
- if(!rdSoloMode)labelList.push({t:labels[who],x:px,y:py+18, // 2.9.164 feet-centre anchor; RD: caption carries the name
+ var amp=isSel?(testGait===3?0:(moving?(run?1:(jog?.82:.52)):(selIdle&&cMoving?.68:0))):(cMoving?.68:0); // wander4 bigger leg swing at 2x stroll
+ if(!rdSoloMode)labelList.push({t:labels[who],x:px,y:py-hh, // wander5 head-top anchor; RD: caption carries the name
   sub:(who==='yuna1'||who==='solar1')?LBL.baseRef:null});
  return {py:py,draw:function(){
   var sd=dir,sr=run;dir=myDir;run=myRun;
@@ -1161,7 +1237,7 @@ function heroItem(who,idx,now,dt,heroBase,step2,widthK,jog,labelList){
   dir=sd;run=sr;
  }};
 }
-function draw(now){rdFpsTick(now);rdTick(now);if(!rdOn&&rdSummaryTimer){var _k=1-Math.exp(-Math.min(.25,Math.max(.008,(now-(draw._ez||now))/1000))*2.2);draw._ez=now;zoom+=(1-zoom)*_k;camY+=(0-camY)*_k;camX+=(0-camX)*_k} // 2.9.169 summary ease-out, Yuna no pop
+function draw(now){rdFpsTick(now);rdTick(now);qTourTick(now);if(!rdOn&&rdSummaryTimer){var _k=1-Math.exp(-Math.min(.25,Math.max(.008,(now-(draw._ez||now))/1000))*2.2);draw._ez=now;zoom+=(1-zoom)*_k;camY+=(0-camY)*_k;camX+=(0-camX)*_k} // 2.9.169 summary ease-out, Yuna no pop
  if(draw._cap&&now-draw._cap<15){requestAnimationFrame(draw);return} // 2.9.145 ~60fps cap
  // 2.9.149 landscape squash self-heal: if rotation missed the
  // resize event, canvas buffer/CSS aspect would stretch heroes

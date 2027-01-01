@@ -298,7 +298,7 @@ function wanderTarget(st,isPet){ // own life zone, far from EVERYONE
   var intent=isPet?['stroll','rest','look','stroll'][Math.floor(hash01(st.seed+61.3,st.trips)*4)%4]
     :['stroll','approach','window','rest','follow','stroll','look'][Math.floor(hash01(st.seed+61.3,st.trips)*7)%7];
   st.intent=intent;
-  if(intent==='approach'){for(var an in heroState){var ao=heroState[an];if(ao!==st){best={x:ao.x+(st.x<ao.x?-0.62:0.62),z:ao.z+0.18};break;}}}
+  if(intent==='approach'){for(var an in heroState){var ao=heroState[an];if(ao!==st){best={x:ao.x+(st.x<ao.x?-0.85:0.85),z:ao.z+0.22};break;}}} // wander5 approach stops clear of the body
   else if(intent==='window'){best={x:side*(0.55+hash01(st.seed+71.1,st.trips)*0.7),z:BOUNDS.zMin+0.55};}
   else if(intent==='follow'){best={x:ownPos.x+side*0.95,z:ownPos.z+0.35};
     if(Math.hypot(best.x-ownPos.x,best.z-ownPos.z)<0.75)best.x=ownPos.x+side*0.95; /* never block controlled hero */}
@@ -311,14 +311,14 @@ function wanderTarget(st,isPet){ // own life zone, far from EVERYONE
   // random facing left companions/pets showing their back, still,
   // for a whole pause (read as frozen). Pets turn wider than heroes.
   st.lookFace=(hash01(st.seed+41.3,st.trips)*2-1)*(isPet?2.0:1.15);
-  st.spd=0.30+hash01(st.seed+51.9,st.trips)*0.18; // 2.9.170 calmer stroll pace
+  st.spd=0.55+hash01(st.seed+51.9,st.trips)*0.30; // wander4 Paul: wander3 too slow, ~1.8x stroll pace
   // Pause is spent BEFORE picking (arrival sets st.wait=st.pause);
   // picking starts the stroll NOW. The old code set a fresh
   // 2.2-7.4s wait here too, so every stroll was preceded by two
   // pauses and pets/companion barely ever moved (Paul device).
-  st.pause=(st.intent==='rest'?(isPet?3.5:5.0)+hash01(st.seed+4.7,st.trips)*4.0
-    :isPet?0.9+hash01(st.seed+4.7,st.trips)*2.2
-                :1.6+hash01(st.seed+4.7,st.trips)*3.2);
+  st.pause=(st.intent==='rest'?(isPet?2.0:3.0)+hash01(st.seed+4.7,st.trips)*2.5
+    :isPet?0.5+hash01(st.seed+4.7,st.trips)*1.2
+                :0.8+hash01(st.seed+4.7,st.trips)*1.6); // wander4 shorter pauses
   st.wait=0;st.trip=true;
 }
 function arrivePause(st,isPet){ // reached the spot: live there a while
@@ -341,8 +341,8 @@ function separateFamily(dt){
   var kx=1/Math.max(0.80,dispK||dispTarget()); // 2.9.171 dispK near 1
   for(var i=0;i<mem.length;i++)for(var j=i+1;j<mem.length;j++){
     var A=mem[i],B=mem[j];if(!A.w&&!B.w)continue;
-    var rx=(A.pet&&B.pet?0.26:(A.pet||B.pet?0.34:0.42))*kx;
-    var rz=A.pet&&B.pet?0.11:(A.pet||B.pet?0.13:0.16);
+    var rx=(A.pet&&B.pet?0.32:(A.pet||B.pet?0.46:0.58))*kx; // wander5 wider: heroes passed through each other (Paul video)
+    var rz=A.pet&&B.pet?0.13:(A.pet||B.pet?0.16:0.20); // wander5
     var dx=B.st.x-A.st.x,dz=B.st.z-A.st.z;
     var q=(dx*dx)/(rx*rx)+(dz*dz)/(rz*rz);
     if(q>=1)continue;
@@ -666,6 +666,23 @@ function wrapPi(a){while(a>Math.PI)a-=2*Math.PI;while(a<-Math.PI)a+=2*Math.PI;re
 var reactUntil={luna:0,echo:0},reactIdx={luna:0,echo:0,hero:0};
 var waveUntil=0,waveWho='',reactLines=null;
 var bubbleEl=null,bubbleWho='',bubbleUntil=0;
+var hotBadgeEl=null;
+function ensureHotBadge(){ // wander5 Paul: visible hot-update + auto-walk badge, top-centre, never blocks heroes/taps
+  try{
+    if(!hotBadgeEl)hotBadgeEl=document.getElementById('sl-hot-badge');
+    if(!hotBadgeEl){
+      hotBadgeEl=document.createElement('div');
+      hotBadgeEl.id='sl-hot-badge';
+      hotBadgeEl.style.cssText='position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);left:50%;transform:translateX(-50%);'+
+        'padding:5px 12px;border-radius:999px;background:rgba(4,47,46,.88);color:#eafff8;'+
+        'font:800 12.5px/1.3 sans-serif;border:1.5px solid #2dd4bf;white-space:nowrap;'+
+        'pointer-events:none;z-index:6;max-width:72vw;overflow:hidden;text-overflow:ellipsis;'+
+        'box-shadow:0 2px 10px rgba(0,0,0,.35)';
+      hotBadgeEl.textContent='● 熱更新 wander5 · 自動走 ON';
+      document.body.appendChild(hotBadgeEl);
+    }
+  }catch(e){}
+}
 function waveActive(now){return waveUntil>now;}
 function reactHop(who,now){
   var left=reactUntil[who]-now;
@@ -754,6 +771,7 @@ function update(now,token){
       post({type:'room-heroes-error',stage:'update:'+(e&&e.message?e.message:e)});}}
 }
 function updateInner(now){
+  ensureHotBadge();
   var dt=Math.min(0.05,lastT?(now-lastT)/1000:0.016);lastT=now;
   dispKT=dispTarget();
   dispK=dispK?dispK+(dispKT-dispK)*dampK(3.2,dt):dispKT; // snap first frame, ease on rotate
@@ -777,7 +795,7 @@ function updateInner(now){
     if(walkTarget&&!joy.x&&!joy.y){
       var wdx=walkTarget.x-ownPos.x,wdz=walkTarget.z-ownPos.z,wd=Math.hypot(wdx,wdz);
       if(wd<0.06){walkTarget=null;sjoy.x=0;sjoy.y=0;}
-      else{var wk=Math.min(1,0.35+wd*0.8);sjoy.x=(wdx/wd)*wk;sjoy.y=(wdz/wd)*wk;}
+      else{var wk=Math.min(walkTarget.idleStroll?0.42:1,0.35+wd*0.8);sjoy.x=(wdx/wd)*wk;sjoy.y=(wdz/wd)*wk;} // wander5 idle stroll stays a stroll, never a run
     }
     var lk=dampK((joy.x||joy.y||walkTarget)?12:18,dt); // 2.9.149 Test World stick smoothing
     sjoy.x+=(joy.x-sjoy.x)*lk;sjoy.y+=(joy.y-sjoy.y)*lk;
@@ -818,6 +836,19 @@ function updateInner(now){
   var dC=Math.min(1,Math.abs(wrapPi(rel-SECTOR_CENTERS[faceDir]))/(Math.PI/4)); // 2.9.116 hoisted
   var widthK=0.90+0.10*Math.cos(dC*Math.PI/2);
   idleT=moving?0:idleT+dt;
+  // wander5 Paul: Starlight heroes stood static. After 8s with no
+  // joystick/walkTarget, the controlled hero strolls a short way in
+  // their own half via the existing walkTarget synthetic stick;
+  // any joystick input cancels instantly (above), tap-switch keeps
+  // working, separation still never pushes the controlled hero.
+  if(idleT>8&&!joy.x&&!joy.y&&!walkTarget&&!waveActive(now)){
+    var _side=ownPos.x<0?-1:1;
+    var _tx=_side*(0.45+hash01(ownPos.seed+7.7,Math.floor(now/9000))*1.5);
+    var _tz=-1.6+hash01(ownPos.seed+3.1,Math.floor(now/9000))*2.0;
+    var _wt=safeWalkTarget(_tx,_tz);
+    if(Math.hypot(_wt.x-ownPos.x,_wt.z-ownPos.z)>0.55){_wt.idleStroll=true;walkTarget=_wt;idleT=0;}
+    else idleT=4; // too close: retry in 4s, no jitter
+  }
   var stepLen=run?0.50:(jog?0.42:0.32),step=Math.floor(dist/stepLen)%4;
   var phase=(dist/stepLen)*Math.PI;
   var bob=moving?Math.abs(Math.sin(phase))*(run?0.034:(jog?0.023:0.013)):0;
@@ -863,7 +894,7 @@ function updateInner(now){
         // Speed floor: pure dist-proportional speed spent seconds
         // creeping the last 20cm (read as not moving). Ease out,
         // but never below a visible stroll until arrival radius.
-        var cSpd=Math.min(cs.spd||0.38,Math.max(0.16,cdist*1.7)); // 2.9.170 gentler arrival, no run-lean
+        var cSpd=Math.min(cs.spd||0.68,Math.max(0.30,cdist*2.6)); // wander4 faster arrival, still eased
         wantVx=cdx/cdist*cSpd;wantVz=cdz/cdist*cSpd;
       }
       var ck=dampK(3.2,dt);
@@ -913,7 +944,7 @@ function updateInner(now){
     }
     var pwantVx=0,pwantVz=0;
     if(pp.wait<=0&&pdist>0.004){
-      var pSpd=Math.min((pp.spd||0.42)+0.14,Math.max(0.26,pdist*1.9)); // visible trot, no creep tail
+      var pSpd=Math.min((pp.spd||0.68)+0.20,Math.max(0.42,pdist*2.8)); // wander4 faster pet trot, no creep tail
       pwantVx=pdx/pdist*pSpd;pwantVz=pdz/pdist*pSpd;
     }
     var pk=dampK(3.6,dt);
@@ -923,7 +954,7 @@ function updateInner(now){
     pp.x+=pp.vx*dt;pp.z+=pp.vz*dt;
     resolveCollide(pp,ppPrevX,ppPrevZ,0.16); // 2.9.171 pet wander same resolve
     var pSpeed=Math.hypot(pp.vx,pp.vz);
-    petPhase[name]+=pSpeed*dt*6; // 2.9.170 trot cadence calmer
+    petPhase[name]+=pSpeed*dt*7.5; // wander4 trot cadence matches faster pets
     if(pSpeed>0.035){ // face own stroll direction, damped turn
       var want2=Math.atan2(pp.vx,pp.vz);
       petFace[name]=wrapPi(petFace[name]+wrapPi(want2-petFace[name])*dampK(5.0,dt));
@@ -1378,6 +1409,7 @@ function fbLayout(){
   });
 }
 function fbFrame(now){
+  ensureHotBadge();
   fbLayout();
   fbAnim=0;
   if(!fbEl||fbEl.style.display==='none'||paused)return;
@@ -1444,8 +1476,8 @@ function fbFrame(now){
           ms.idleDir=['front','right','left'][Math.floor(hash01(ms.seed+2.3,(ms.trips||0)+7)*3)%3]; // 2.9.164 idle never back (3D parity)
         }else{ // pause spent: pick a spot in own zone, stroll NOW
           ms.trips=(ms.trips||0)+1;
-          ms.pause=isPet?0.9+hash01(ms.seed+4.7,ms.trips)*2.2
-                        :1.6+hash01(ms.seed+4.7,ms.trips)*3.2;
+          ms.pause=isPet?0.5+hash01(ms.seed+4.7,ms.trips)*1.2
+                        :0.8+hash01(ms.seed+4.7,ms.trips)*1.6; // wander4 shorter pauses
           ms.wait=0;ms.trip=true;
           var ang=hash01(ms.seed,ms.trips)*Math.PI*2;
           var rad=(isPet?3.2:3.8)+hash01(ms.seed+9.1,ms.trips)*(isPet?1.8:2.8); // room-hotfix pets stay in own lane
@@ -1456,7 +1488,7 @@ function fbFrame(now){
       }
       var wvx=0,wvy=0;
       if(ms.wait<=0&&dd>0.05){
-        var sp=Math.min(isPet?7.5:5.6,Math.max(isPet?3.0:2.4,dd*2.4)); // 2.9.170 DOM stroll calmer, no creep tail
+        var sp=Math.min(isPet?11:9.5,Math.max(isPet?4.6:4.2,dd*3.8)); // wander4 DOM stroll ~1.7x, no creep tail
         wvx=dx/dd*sp;wvy=dy/dd*sp;}
       ms.vx+=(wvx-ms.vx)*dampK(3.4,dt);ms.vy+=(wvy-ms.vy)*dampK(3.4,dt);
       if(Math.hypot(ms.vx,ms.vy)<0.05&&ms.wait>0){ms.vx=0;ms.vy=0;}
