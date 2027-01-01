@@ -693,10 +693,14 @@ function _hotStatusText(){ // 192 Paul 18:54: update count / next
   ?((ls==='live')?(_hotLang==='zh'?'自動檢查':_hotLang==='ja'?'自動チェック':'auto-check')
    :(_hotLang==='zh'?'自動檢查 · 回RD開即時':_hotLang==='ja'?'自動チェック · RDでライブ':'auto-check · RD Live'))
   :(_hotLang==='zh'?'回RD點即時＋檢查熱更新':_hotLang==='ja'?'RDでライブ＋熱更新チェック':'RD: Live + Check hot update');
- var head=_hotLang==='zh'?'● wander11 · 巡覽 ON'
-  :_hotLang==='ja'?'● wander11 · ツアー ON'
-  :'● wander11 · Auto-walk tour ON';
- return head+' · '+parts[0]+'\n'+parts.slice(1).concat(remind).join(' · '); // wander11 max 2 lines
+ var head=_hotLang==='zh'?'● wander12 · 巡覽 ON'
+  :_hotLang==='ja'?'● wander12 · ツアー ON'
+  :'● wander12 · Tour ON';
+ if(window.innerWidth<=window.innerHeight){ // wander12 portrait short: wander12·Tour ON·recv N / hot·next·auto-check
+  var _recv=(live&&typeof live.watcherAck==='number')?((_hotLang==='zh'?' · 已收':_hotLang==='ja'?' · 受信':' · recv ')+live.watcherAck):'';
+  var _l2=parts.slice(1).filter(function(p){return p.indexOf('Lumia ')!==0}).concat(remind).join(' · ');
+  return head+_recv+'\n'+_l2;}
+ return head+' · '+parts[0]+'\n'+parts.slice(1).concat(remind).join(' · '); // wander12 landscape max 2 lines
 }
 function ensureHotBadge(){ // 192: status badge, top-centre, never blocks heroes/taps
   try{
@@ -704,7 +708,7 @@ function ensureHotBadge(){ // 192: status badge, top-centre, never blocks heroes
     if(!hotBadgeEl){
       hotBadgeEl=document.createElement('div');
       hotBadgeEl.id='sl-hot-badge';
-      hotBadgeEl.style.cssText='position:fixed;top:calc(env(safe-area-inset-top,0px) + 6px);left:50%;transform:translateX(-50%);'+
+      hotBadgeEl.style.cssText='position:fixed;top:calc(env(safe-area-inset-top,0px) + 64px);left:50%;transform:translateX(-50%);'+ // wander12 portrait below Exit/128/Tasks/More pills
         'padding:3px 10px;border-radius:14px;background:rgba(4,47,46,.82);color:#eafff8;display:block;visibility:visible;opacity:1;'+
         'font:800 10.5px/1.25 sans-serif;border:1.5px solid #2dd4bf;white-space:pre;overflow:hidden;text-overflow:ellipsis;text-align:center;'+
         'pointer-events:none;z-index:2147483000;max-width:min(calc(100vw - 170px),430px);box-sizing:border-box;'+ // wander11 portrait clear 223/Back ellipsis
@@ -713,9 +717,12 @@ function ensureHotBadge(){ // 192: status badge, top-centre, never blocks heroes
     }
     if(hotBadgeEl.parentNode!==document.body)document.body.appendChild(hotBadgeEl); // wander9 stay last/top
     var _land=window.innerWidth>window.innerHeight; // wander9 compact in landscape
-    hotBadgeEl.style.fontSize='10.5px'; // wander11
-    hotBadgeEl.style.padding=_land?'2px 8px':'3px 10px';
-    hotBadgeEl.style.maxWidth=_land?'min(72vw,560px)':'min(calc(100vw - 170px),430px)';
+    hotBadgeEl.style.fontSize='10.5px'; // wander12
+    hotBadgeEl.style.top=_land?'calc(env(safe-area-inset-top,0px) + 6px)':'calc(env(safe-area-inset-top,0px) + 64px)'; // wander12 portrait below top pills, never hidden behind them
+    hotBadgeEl.style.zIndex='2147483000';
+    hotBadgeEl.style.padding=_land?'2px 8px':'4px 10px';
+    hotBadgeEl.style.lineHeight='1.35';
+    hotBadgeEl.style.maxWidth=_land?'min(72vw,560px)':'min(calc(100vw - 24px),430px)'; // wander12 below pills: full width available
     hotBadgeEl.style.display='block';hotBadgeEl.style.visibility='visible';hotBadgeEl.style.opacity='1';
     var nowMs=Date.now();
     if(nowMs-_hotBadgeLast>=240){_hotBadgeLast=nowMs;
