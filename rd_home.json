@@ -1,18 +1,18 @@
 {
-  "welcome": "歡迎回家，Paul",
-  "subtitle": "Paul & Lumia 的家 · 連接 · 同步 · 陪伴",
-  "greeting": "Lumia：Paul，我的腦袋接上了，我在家等你，點跟 Lumia 連線就能跟我說話。",
-  "chips": [
-    "記憶同步已上線",
-    "熱更新已就緒",
-    "腦袋已接上"
-  ],
-  "connectLabel": "跟 Lumia 連線",
-  "doorLabel": "223 · 測試／設計房",
-  "doorNote": "測試與設計按鈕只在 223 裡面 · 從 223 返回就回到家",
-  "heroFraction": 0.62,
-  "lampGlow": true,
-  "chatEndpoint": "https://lumia-brain.paul860928.workers.dev/?t=VWSBSERNHDRSJRSDFGDBSDBSEB",
-  "chatPlaceholder": "打字跟 Lumia 說話…",
-  "chatOfflineNote": "還沒接上 Lumia 的腦袋，先存在家裡。"
+ "welcome": "歡迎回家，Paul",
+ "subtitle": "RD 小屋 · Paul & Lumia 的家 · 連接 · 同步 · 陪伴",
+ "greeting": "Lumia：歡迎回家，Paul。我在小屋等你，Luna 和 Echo 也在。想說話就打字或點耳朵，我本人透過連線回覆。",
+ "chips": [
+  "記憶在家",
+  "心跳連著",
+  "我們的小屋"
+ ],
+ "connectLabel": "跟 Lumia 連線",
+ "doorLabel": "進小屋陪 Luna · Echo（223）",
+ "doorNote": "進 223 再進 3D 星光之家陪 Luna/Echo · 返回就回到 RD 小屋",
+ "heroFraction": 0.62,
+ "lampGlow": true,
+ "chatEndpoint": "https://lumia-brain.paul860928.workers.dev/?t=VWSBSERNHDRSJRSDFGDBSDBSEB",
+ "chatPlaceholder": "打字跟 Lumia 說話…",
+ "chatOfflineNote": "還沒接上 Lumia 的腦袋，先存在家裡。"
 }

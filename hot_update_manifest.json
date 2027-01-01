@@ -1,12 +1,12 @@
 {
- "version": "2.9.209-wander14",
+ "version": "2.9.216-wander15",
  "minAppVersion": "2.9.188",
  "files": [
   {
    "name": "rd_home.json",
-   "sha256": "0b786156582332b8a4acfafc00e414a72ef536987d09753ddf376e57061c2edb",
-   "size": 746,
-   "url": "https://raw.githubusercontent.com/HeavyPaul/soundlife-hotupdate/main/rd_home.json?v=home4"
+   "sha256": "0361bf3063196935c548fac119d89a00a04460eac757785c796f15061ff51b0a",
+   "size": 778,
+   "url": "https://raw.githubusercontent.com/HeavyPaul/soundlife-hotupdate/main/rd_home.json?v=home5"
   },
   {
    "name": "scene.html",
