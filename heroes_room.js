@@ -670,10 +670,10 @@ var hotBadgeEl=null,hotBadgeT0=Date.now(),_hotBadgeLast=0;
 var _hotLang=(function(){try{var m=location.search.match(/lang=([a-zA-Z_-]+)/);
  var l=(m?m[1]:(navigator.language||'en')).toLowerCase();
  return l.indexOf('zh')===0?'zh':l.indexOf('ja')===0?'ja':'en'}catch(e){return 'en'}})();
-var _perf={frames:0,fps:0,spikes:0,win:0}; // wander13 measure-only: FPS + dt spikes, no feel change
+var _perf={frames:0,fps:0,spikes:0,win:0},_perfLast=0; // wander14 measure-only: FPS + dt spikes counted in update() before lastDrive gate, no feel change
 function _perfTick(rawDt,now){_perf.frames++;if(rawDt>0.034)_perf.spikes++;
  if(!_perf.win)_perf.win=now;else if(now-_perf.win>=500){_perf.fps=Math.round(_perf.frames*1000/(now-_perf.win));_perf.frames=0;_perf.win=now;}}
-function _perfText(){return 'FPS '+_perf.fps+(_hotLang==='zh'?' · 卡頓':_hotLang==='ja'?' · スパイク':' · spikes ')+_perf.spikes;} // wander13 badge perf
+function _perfText(){return 'FPS '+_perf.fps+(_hotLang==='zh'?' · 卡頓':_hotLang==='ja'?' · スパイク':' · spikes ')+_perf.spikes;} // wander14 badge perf
 function _hotStatusText(){ // 192 Paul 18:54: update count / next
  // seconds / Lumia link. Dart owns the 45s RD hot-check timer + LIVE
  // state and injects neither here, so JS shows only what it knows
@@ -697,14 +697,14 @@ function _hotStatusText(){ // 192 Paul 18:54: update count / next
   ?((ls==='live')?(_hotLang==='zh'?'自動檢查':_hotLang==='ja'?'自動チェック':'auto-check')
    :(_hotLang==='zh'?'自動檢查 · 回RD開即時':_hotLang==='ja'?'自動チェック · RDでライブ':'auto-check · RD Live'))
   :(_hotLang==='zh'?'回RD點即時＋檢查熱更新':_hotLang==='ja'?'RDでライブ＋熱更新チェック':'RD: Live + Check hot update');
- var head=_hotLang==='zh'?'● wander13 · 巡覽 ON'
-  :_hotLang==='ja'?'● wander13 · ツアー ON'
-  :'● wander13 · Tour ON';
+ var head=_hotLang==='zh'?'● wander14 · 巡覽 ON'
+  :_hotLang==='ja'?'● wander14 · ツアー ON'
+  :'● wander14 · Tour ON';
  if(window.innerWidth<=window.innerHeight){ // wander12 portrait short: wander12·Tour ON·recv N / hot·next·auto-check
   var _recv=(live&&typeof live.watcherAck==='number')?((_hotLang==='zh'?' · 已收':_hotLang==='ja'?' · 受信':' · recv ')+live.watcherAck):'';
   var _l2=parts.slice(1).filter(function(p){return p.indexOf('Lumia ')!==0}).concat(remind).join(' · ');
-  return head+_recv+'\n'+_l2+' · '+_perfText();} // wander13 portrait + FPS/dt
- return head+' · '+parts[0]+'\n'+parts.slice(1).concat(remind).join(' · ')+' · '+_perfText(); // wander13 landscape max 2 lines + FPS/dt
+  return head+_recv+'\n'+_l2+' · '+_perfText();} // wander14 portrait + FPS/dt
+ return head+' · '+parts[0]+'\n'+parts.slice(1).concat(remind).join(' · ')+' · '+_perfText(); // wander14 landscape max 2 lines + FPS/dt
 }
 function ensureHotBadge(){ // 192: status badge, top-centre, never blocks heroes/taps
   try{
@@ -806,6 +806,8 @@ function update(now,token){
   if(token!==loopToken)return;
   requestAnimationFrame(function(n){update(n,token);});
   if(paused)return; // 2.9.107 preview card paused while main room open
+  var _rawDt=_perfLast?(now-_perfLast)/1000:0.016;_perfLast=now;_perfTick(_rawDt,now); // wander14 perf before lastDrive gate: rAF every frame, rawDt=adjacent rAF diff, spike>34ms in _perfTick
+  ensureHotBadge(); // wander14 badge refresh before gate so FPS text updates even when room renderer drives heroes
   // 2.9.149 Home smoothness = Test World: same ~60fps cap (15ms) at
   // all times, and when the room renderer is alive it drives the
   // heroes inside its own render (below) so hero + camera move in
@@ -823,7 +825,7 @@ function update(now,token){
 }
 function updateInner(now){
   ensureHotBadge();
-  var _rawDt=lastT?(now-lastT)/1000:0.016;_perfTick(_rawDt,now); // wander13 measure raw dt
+  var _rawDt=lastT?(now-lastT)/1000:0.016; // wander14 perf moved to update() before gate, no double count; movement dt unchanged
    var dt=Math.min(0.05,_rawDt);lastT=now;
   dispKT=dispTarget();
   dispK=dispK?dispK+(dispKT-dispK)*dampK(3.2,dt):dispKT; // snap first frame, ease on rotate
