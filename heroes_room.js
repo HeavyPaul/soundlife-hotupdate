@@ -666,23 +666,58 @@ function wrapPi(a){while(a>Math.PI)a-=2*Math.PI;while(a<-Math.PI)a+=2*Math.PI;re
 var reactUntil={luna:0,echo:0},reactIdx={luna:0,echo:0,hero:0};
 var waveUntil=0,waveWho='',reactLines=null;
 var bubbleEl=null,bubbleWho='',bubbleUntil=0;
-var hotBadgeEl=null;
-function ensureHotBadge(){ // wander6 Paul: visible hot-update + auto-walk badge, top-centre, never blocks heroes/taps
+var hotBadgeEl=null,hotBadgeT0=Date.now(),_hotBadgeLast=0;
+var _hotLang=(function(){try{var m=location.search.match(/lang=([a-zA-Z_-]+)/);
+ var l=(m?m[1]:(navigator.language||'en')).toLowerCase();
+ return l.indexOf('zh')===0?'zh':l.indexOf('ja')===0?'ja':'en'}catch(e){return 'en'}})();
+function _hotStatusText(){ // wander7 Paul 18:54: update count / next
+ // seconds / Lumia link. Dart owns the 45s RD hot-check timer + LIVE
+ // state and injects neither here, so JS shows only what it knows
+ // (auto-walk elapsed + idle countdown) and says the rest needs 192.
+ // If Dart 192 injects window.__slStatus={hotChecks,nextHotCheckAt|
+ // nextHotCheckSec,liveState,watcherAck} + calls __slStatusUpdate(),
+ // real Dart numbers replace the note automatically.
+ var s=null;try{s=window.__slStatus||null}catch(e){}
+ var elapsed=Math.floor((Date.now()-hotBadgeT0)/1000),parts=[];
+ parts.push(_hotLang==='zh'?('自動走計時 '+elapsed+'s'+(idleT>0.05?(' · 閒置自動走倒數 '+Math.max(0,Math.ceil(3-idleT))+'s'):' · 閒置3秒後自動走'))
+  :_hotLang==='ja'?('自動歩行 '+elapsed+'s · 3秒放置で自動歩行')
+  :('Auto-walk '+elapsed+'s · idle 3s then strolls'));
+ var live=s?(s.live||s):null,ls=live?(live.liveState||live.state):null;
+ if(s&&(typeof s.hotChecks==='number'||ls)){
+  var next=(typeof s.nextHotCheckSec==='number')?Math.max(0,Math.ceil(s.nextHotCheckSec))
+   :(s.nextHotCheckAt?Math.max(0,Math.ceil((s.nextHotCheckAt-Date.now())/1000)):null);
+  if(typeof s.hotChecks==='number')parts.push((_hotLang==='zh'?'熱檢查 ':_hotLang==='ja'?'熱チェック ':'Hot checks ')+s.hotChecks+(_hotLang==='zh'?'次':'')+(next!=null?((_hotLang==='zh'?' · 下次檢查 ':_hotLang==='ja'?' · 次回 ':' · next check ')+next+'s'):''));
+  if(ls)parts.push((_hotLang==='zh'?'Lumia連線 ':_hotLang==='ja'?'Lumia接続 ':'Lumia link ')+ls+(typeof live.watcherAck==='number'?((_hotLang==='zh'?' · 已收 ':' · received ')+live.watcherAck):''));
+ }else parts.push(_hotLang==='zh'?'熱檢查次數/下次秒數/Lumia連線：JS看不到，需192注入'
+  :_hotLang==='ja'?'熱チェック回数/次回秒数/Lumia接続：JSから見えない、192が必要'
+  :'Hot-check count/next/Lumia link: not visible to JS, needs 192');
+ var remind=(ls==='live')
+  ?(_hotLang==='zh'?'記得回RD點「檢查熱更新」':_hotLang==='ja'?'RDで「熱更新チェック」を忘れずに':'Reminder: in RD tap Check hot update')
+  :(_hotLang==='zh'?'記得回RD點「即時給 Lumia 看」＋「檢查熱更新」':_hotLang==='ja'?'RDで「Lumiaにライブ」＋「熱更新チェック」を忘れずに':'Reminder: in RD tap Live for Lumia + Check hot update');
+ var head=_hotLang==='zh'?'● 熱更新 wander7 · 自動走巡覽 ON'
+  :_hotLang==='ja'?'● 熱更新 wander7 · 自動歩行ツアー ON'
+  :'● Hot update wander7 · Auto-walk tour ON';
+ return head+'\n'+parts.join(' · ')+'\n'+remind;
+}
+function ensureHotBadge(){ // wander7: status badge, top-centre, never blocks heroes/taps
   try{
     if(!hotBadgeEl)hotBadgeEl=document.getElementById('sl-hot-badge');
     if(!hotBadgeEl){
       hotBadgeEl=document.createElement('div');
       hotBadgeEl.id='sl-hot-badge';
       hotBadgeEl.style.cssText='position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);left:50%;transform:translateX(-50%);'+
-        'padding:5px 12px;border-radius:999px;background:rgba(4,47,46,.88);color:#eafff8;'+
-        'font:800 12.5px/1.3 sans-serif;border:1.5px solid #2dd4bf;white-space:nowrap;'+
-        'pointer-events:none;z-index:6;max-width:72vw;overflow:hidden;text-overflow:ellipsis;'+
+        'padding:5px 12px;border-radius:18px;background:rgba(4,47,46,.88);color:#eafff8;'+
+        'font:800 12.5px/1.35 sans-serif;border:1.5px solid #2dd4bf;white-space:pre-line;text-align:center;'+
+        'pointer-events:none;z-index:6;max-width:min(92vw,560px);'+
         'box-shadow:0 2px 10px rgba(0,0,0,.35)';
-      hotBadgeEl.textContent='● 熱更新 wander6 · 自動走巡覽 ON';
-      document.body.appendChild(hotBadgeEl);
+      document.body.appendChild(hotBadgeEl);_hotBadgeLast=0;
     }
+    var nowMs=Date.now();
+    if(nowMs-_hotBadgeLast>=240){_hotBadgeLast=nowMs;
+      var t=_hotStatusText();if(hotBadgeEl.textContent!==t)hotBadgeEl.textContent=t;}
   }catch(e){}
 }
+try{window.__slStatusUpdate=function(){_hotBadgeLast=0;ensureHotBadge()}}catch(e){}
 function waveActive(now){return waveUntil>now;}
 function reactHop(who,now){
   var left=reactUntil[who]-now;
