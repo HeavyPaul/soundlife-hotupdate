@@ -681,7 +681,7 @@ function _hotStatusText(){ // 192 Paul 18:54: update count / next
  var elapsed=Math.floor((Date.now()-hotBadgeT0)/1000),parts=[];
  parts.push(_hotLang==='zh'?('自動走 '+elapsed+'s'+(idleT>0.05?(' · 倒數 '+Math.max(0,Math.ceil(1.2-idleT))+'s'):''))
   :_hotLang==='ja'?('自動歩行 '+elapsed+'s')
-  :('Auto-walk '+elapsed+'s')); // wander10 short
+  :('Auto-walk '+elapsed+'s')); // wander11 short
  var live=s?(s.live||s):null,ls=live?(live.liveState||live.state):null;
  if(s&&(typeof s.hotChecks==='number'||ls)){
   var next=(typeof s.nextHotCheckSec==='number')?Math.max(0,Math.ceil(s.nextHotCheckSec))
@@ -689,14 +689,14 @@ function _hotStatusText(){ // 192 Paul 18:54: update count / next
   if(typeof s.hotChecks==='number')parts.push((_hotLang==='zh'?'熱檢':_hotLang==='ja'?'熱チェック':'Hot ')+s.hotChecks+(next!=null?((_hotLang==='zh'?' · 下次':_hotLang==='ja'?' · 次回':' · next ')+next+'s'):''));
   if(ls)parts.push('Lumia '+ls+(typeof live.watcherAck==='number'?((_hotLang==='zh'?' · 已收':_hotLang==='ja'?' · 受信':' · recv ')+live.watcherAck):''));
  }else parts.push(_hotLang==='zh'?'等待狀態注入…':_hotLang==='ja'?'状態待ち…':'Waiting for status…');
- var remind=s // wander10 merged line2
+ var remind=s // wander11 merged line2
   ?((ls==='live')?(_hotLang==='zh'?'自動檢查':_hotLang==='ja'?'自動チェック':'auto-check')
    :(_hotLang==='zh'?'自動檢查 · 回RD開即時':_hotLang==='ja'?'自動チェック · RDでライブ':'auto-check · RD Live'))
   :(_hotLang==='zh'?'回RD點即時＋檢查熱更新':_hotLang==='ja'?'RDでライブ＋熱更新チェック':'RD: Live + Check hot update');
- var head=_hotLang==='zh'?'● wander10 · 巡覽 ON'
-  :_hotLang==='ja'?'● wander10 · ツアー ON'
-  :'● wander10 · Auto-walk tour ON';
- return head+' · '+parts[0]+'\n'+parts.slice(1).concat(remind).join(' · '); // wander10 max 2 lines
+ var head=_hotLang==='zh'?'● wander11 · 巡覽 ON'
+  :_hotLang==='ja'?'● wander11 · ツアー ON'
+  :'● wander11 · Auto-walk tour ON';
+ return head+' · '+parts[0]+'\n'+parts.slice(1).concat(remind).join(' · '); // wander11 max 2 lines
 }
 function ensureHotBadge(){ // 192: status badge, top-centre, never blocks heroes/taps
   try{
@@ -706,16 +706,16 @@ function ensureHotBadge(){ // 192: status badge, top-centre, never blocks heroes
       hotBadgeEl.id='sl-hot-badge';
       hotBadgeEl.style.cssText='position:fixed;top:calc(env(safe-area-inset-top,0px) + 6px);left:50%;transform:translateX(-50%);'+
         'padding:3px 10px;border-radius:14px;background:rgba(4,47,46,.82);color:#eafff8;display:block;visibility:visible;opacity:1;'+
-        'font:800 11.5px/1.25 sans-serif;border:1.5px solid #2dd4bf;white-space:pre;overflow:hidden;text-overflow:ellipsis;text-align:center;'+
-        'pointer-events:none;z-index:2147483000;max-width:min(88vw,430px);'+ // wander10 compact
+        'font:800 10.5px/1.25 sans-serif;border:1.5px solid #2dd4bf;white-space:pre;overflow:hidden;text-overflow:ellipsis;text-align:center;'+
+        'pointer-events:none;z-index:2147483000;max-width:min(calc(100vw - 170px),430px);box-sizing:border-box;'+ // wander11 portrait clear 223/Back ellipsis
         'box-shadow:0 2px 10px rgba(0,0,0,.35)'; // wander9 badge always on top
       document.body.appendChild(hotBadgeEl);_hotBadgeLast=0;
     }
     if(hotBadgeEl.parentNode!==document.body)document.body.appendChild(hotBadgeEl); // wander9 stay last/top
     var _land=window.innerWidth>window.innerHeight; // wander9 compact in landscape
-    hotBadgeEl.style.fontSize=_land?'10.5px':'11.5px'; // wander10
+    hotBadgeEl.style.fontSize='10.5px'; // wander11
     hotBadgeEl.style.padding=_land?'2px 8px':'3px 10px';
-    hotBadgeEl.style.maxWidth=_land?'min(72vw,560px)':'min(88vw,430px)';
+    hotBadgeEl.style.maxWidth=_land?'min(72vw,560px)':'min(calc(100vw - 170px),430px)';
     hotBadgeEl.style.display='block';hotBadgeEl.style.visibility='visible';hotBadgeEl.style.opacity='1';
     var nowMs=Date.now();
     if(nowMs-_hotBadgeLast>=240){_hotBadgeLast=nowMs;
