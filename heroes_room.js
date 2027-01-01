@@ -667,7 +667,7 @@ var reactUntil={luna:0,echo:0},reactIdx={luna:0,echo:0,hero:0};
 var waveUntil=0,waveWho='',reactLines=null;
 var bubbleEl=null,bubbleWho='',bubbleUntil=0;
 var hotBadgeEl=null;
-function ensureHotBadge(){ // wander5 Paul: visible hot-update + auto-walk badge, top-centre, never blocks heroes/taps
+function ensureHotBadge(){ // wander6 Paul: visible hot-update + auto-walk badge, top-centre, never blocks heroes/taps
   try{
     if(!hotBadgeEl)hotBadgeEl=document.getElementById('sl-hot-badge');
     if(!hotBadgeEl){
@@ -678,7 +678,7 @@ function ensureHotBadge(){ // wander5 Paul: visible hot-update + auto-walk badge
         'font:800 12.5px/1.3 sans-serif;border:1.5px solid #2dd4bf;white-space:nowrap;'+
         'pointer-events:none;z-index:6;max-width:72vw;overflow:hidden;text-overflow:ellipsis;'+
         'box-shadow:0 2px 10px rgba(0,0,0,.35)';
-      hotBadgeEl.textContent='● 熱更新 wander5 · 自動走 ON';
+      hotBadgeEl.textContent='● 熱更新 wander6 · 自動走巡覽 ON';
       document.body.appendChild(hotBadgeEl);
     }
   }catch(e){}
@@ -836,18 +836,18 @@ function updateInner(now){
   var dC=Math.min(1,Math.abs(wrapPi(rel-SECTOR_CENTERS[faceDir]))/(Math.PI/4)); // 2.9.116 hoisted
   var widthK=0.90+0.10*Math.cos(dC*Math.PI/2);
   idleT=moving?0:idleT+dt;
-  // wander5 Paul: Starlight heroes stood static. After 8s with no
+  // wander6 Paul AFK: everyone wanders. After 3s with no
   // joystick/walkTarget, the controlled hero strolls a short way in
   // their own half via the existing walkTarget synthetic stick;
   // any joystick input cancels instantly (above), tap-switch keeps
   // working, separation still never pushes the controlled hero.
-  if(idleT>8&&!joy.x&&!joy.y&&!walkTarget&&!waveActive(now)){
+  if(idleT>3&&!joy.x&&!joy.y&&!walkTarget&&!waveActive(now)){
     var _side=ownPos.x<0?-1:1;
-    var _tx=_side*(0.45+hash01(ownPos.seed+7.7,Math.floor(now/9000))*1.5);
-    var _tz=-1.6+hash01(ownPos.seed+3.1,Math.floor(now/9000))*2.0;
+    var _tx=_side*(0.45+hash01(ownPos.seed+7.7,Math.floor(now/5000))*1.5);
+    var _tz=-1.6+hash01(ownPos.seed+3.1,Math.floor(now/5000))*2.0;
     var _wt=safeWalkTarget(_tx,_tz);
     if(Math.hypot(_wt.x-ownPos.x,_wt.z-ownPos.z)>0.55){_wt.idleStroll=true;walkTarget=_wt;idleT=0;}
-    else idleT=4; // too close: retry in 4s, no jitter
+    else idleT=0; // too close: retry in 3s, no jitter
   }
   var stepLen=run?0.50:(jog?0.42:0.32),step=Math.floor(dist/stepLen)%4;
   var phase=(dist/stepLen)*Math.PI;
