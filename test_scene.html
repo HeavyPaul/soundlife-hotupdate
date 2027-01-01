@@ -1071,8 +1071,13 @@ function heroItem(who,idx,now,dt,heroBase,step2,widthK,jog,labelList){
  else{ // 2.9.152 companion: own anchor wander, own dir/phase, never follows selected
   var cdx=st.tx-st.ox,cdy=st.ty-st.oy;
   if(st.wait>0)st.wait-=dt;
-  else if(Math.hypot(cdx,cdy)<.006){st.wait=1.4+rnd()*2.6;
-   st.tx=(rnd()-.5)*.15;st.ty=(rnd()-.5)*.06}
+  else if(Math.hypot(cdx,cdy)<.006){ // 2.9.189 intention rest/look/stroll/approach, never into selected
+   var _intent=['stroll','rest','look','stroll','approach'][Math.floor(rnd()*5)%5];st.intent=_intent;
+   if(_intent==='rest'){st.wait=4+rnd()*4;st.dir='front';st.tx=st.ox;st.ty=st.oy}
+   else if(_intent==='look'){st.wait=2.5+rnd()*2.5;st.dir=rnd()<.5?'left':'right';st.tx=st.ox;st.ty=st.oy}
+   else if(_intent==='approach'){st.wait=1.2+rnd()*1.6;st.tx=(st.ax<.5?1:-1)*.10;st.ty=(rnd()-.5)*.05}
+   else{st.wait=1.4+rnd()*2.6;st.tx=(rnd()-.5)*.30;st.ty=(rnd()-.5)*.10}
+   st.tx=Math.max(-.16,Math.min(.16,st.tx));st.ty=Math.max(-.06,Math.min(.08,st.ty))}
   if(st.wait<=0){var ck=Math.min(1,dt*1.5);st.ox+=cdx*ck;st.oy+=cdy*ck;
    cMoving=Math.hypot(cdx,cdy)>.010;
    if(cMoving){st.dir=Math.abs(cdy*1.6)>Math.abs(cdx)?(cdy<0?'back':'front'):(cdx<0?'left':'right');

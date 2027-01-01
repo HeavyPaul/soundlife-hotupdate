@@ -292,6 +292,18 @@ function wanderTarget(st,isPet){ // own life zone, far from EVERYONE
     score+=hash01(st.seed+21.4,st.trips+i)*0.12; // own taste, never same pick
     if(score>bestScore){bestScore=score;best={x:tx,z:tz};}
   }
+  // 2.9.189 Psychology+Module intention: companions choose WHY to
+  // move (approach/rest/window/loose-follow/stroll), not just where.
+  // Pets stay independent (stroll/rest/look only, never follow).
+  var intent=isPet?['stroll','rest','look','stroll'][Math.floor(hash01(st.seed+61.3,st.trips)*4)%4]
+    :['stroll','approach','window','rest','follow','stroll','look'][Math.floor(hash01(st.seed+61.3,st.trips)*7)%7];
+  st.intent=intent;
+  if(intent==='approach'){for(var an in heroState){var ao=heroState[an];if(ao!==st){best={x:ao.x+(st.x<ao.x?-0.62:0.62),z:ao.z+0.18};break;}}}
+  else if(intent==='window'){best={x:side*(0.55+hash01(st.seed+71.1,st.trips)*0.7),z:BOUNDS.zMin+0.55};}
+  else if(intent==='follow'){best={x:ownPos.x+side*0.95,z:ownPos.z+0.35};
+    if(Math.hypot(best.x-ownPos.x,best.z-ownPos.z)<0.75)best.x=ownPos.x+side*0.95; /* never block controlled hero */}
+  else if(intent==='rest'){best={x:st.x,z:st.z};}
+  best=safeWalkTarget(best.x,best.z);
   st.tx=best.x;st.tz=best.z;
   st.ax=best.x;st.az=best.z; // their new living spot (not home-return)
   st.act=['stroll','look','pause','stroll','sit'][Math.floor(hash01(st.seed+31.7,st.trips)*5)%5];
@@ -304,8 +316,9 @@ function wanderTarget(st,isPet){ // own life zone, far from EVERYONE
   // picking starts the stroll NOW. The old code set a fresh
   // 2.2-7.4s wait here too, so every stroll was preceded by two
   // pauses and pets/companion barely ever moved (Paul device).
-  st.pause=isPet?0.9+hash01(st.seed+4.7,st.trips)*2.2
-                :1.6+hash01(st.seed+4.7,st.trips)*3.2;
+  st.pause=(st.intent==='rest'?(isPet?3.5:5.0)+hash01(st.seed+4.7,st.trips)*4.0
+    :isPet?0.9+hash01(st.seed+4.7,st.trips)*2.2
+                :1.6+hash01(st.seed+4.7,st.trips)*3.2);
   st.wait=0;st.trip=true;
 }
 function arrivePause(st,isPet){ // reached the spot: live there a while
