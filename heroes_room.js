@@ -318,7 +318,7 @@ function wanderTarget(st,isPet){ // own life zone, far from EVERYONE
   // pauses and pets/companion barely ever moved (Paul device).
   st.pause=(st.intent==='rest'?(isPet?1.2:1.6)+hash01(st.seed+4.7,st.trips)*1.6
     :isPet?0.4+hash01(st.seed+4.7,st.trips)*0.9
-                :0.4+hash01(st.seed+4.7,st.trips)*0.9); // wander8 shorter pauses, move sooner
+                :0.4+hash01(st.seed+4.7,st.trips)*0.9); // wander9 shorter pauses, move sooner
   st.wait=0;st.trip=true;
 }
 function arrivePause(st,isPet){ // reached the spot: live there a while
@@ -691,12 +691,14 @@ function _hotStatusText(){ // 192 Paul 18:54: update count / next
  }else parts.push(_hotLang==='zh'?'熱檢查次數/下次秒數/Lumia連線：等待狀態注入…'
   :_hotLang==='ja'?'熱チェック回数/次回秒数/Lumia接続：状態待ち…'
   :'Hot-check count/next/Lumia link: waiting for status…');
- var remind=(ls==='live')
-  ?(_hotLang==='zh'?'記得回RD點「檢查熱更新」':_hotLang==='ja'?'RDで「熱更新チェック」を忘れずに':'Reminder: in RD tap Check hot update')
+ var remind=s // wander9: 192 auto-checks anywhere, no RD tap needed
+  ?((ls==='live')
+   ?(_hotLang==='zh'?'熱更新會自己檢查 · Lumia連線中':_hotLang==='ja'?'熱更新は自動チェック · Lumia接続中':'Hot update auto-checks itself · Lumia live')
+   :(_hotLang==='zh'?'熱更新會自己檢查 · 記得回RD點「即時給 Lumia 看」':_hotLang==='ja'?'熱更新は自動チェック · RDで「Lumiaにライブ」を忘れずに':'Hot update auto-checks itself · in RD tap Live for Lumia'))
   :(_hotLang==='zh'?'記得回RD點「即時給 Lumia 看」＋「檢查熱更新」':_hotLang==='ja'?'RDで「Lumiaにライブ」＋「熱更新チェック」を忘れずに':'Reminder: in RD tap Live for Lumia + Check hot update');
- var head=_hotLang==='zh'?'● 熱更新 wander8 · 自動走巡覽 ON'
-  :_hotLang==='ja'?'● 熱更新 wander8 · 自動歩行ツアー ON'
-  :'● Hot update wander8 · Auto-walk tour ON';
+ var head=_hotLang==='zh'?'● 熱更新 wander9 · 自動走巡覽 ON'
+  :_hotLang==='ja'?'● 熱更新 wander9 · 自動歩行ツアー ON'
+  :'● Hot update wander9 · Auto-walk tour ON';
  return head+'\n'+parts.join(' · ')+'\n'+remind;
 }
 function ensureHotBadge(){ // 192: status badge, top-centre, never blocks heroes/taps
@@ -709,11 +711,11 @@ function ensureHotBadge(){ // 192: status badge, top-centre, never blocks heroes
         'padding:5px 12px;border-radius:18px;background:rgba(4,47,46,.88);color:#eafff8;display:block;visibility:visible;opacity:1;'+
         'font:800 12.5px/1.35 sans-serif;border:1.5px solid #2dd4bf;white-space:pre-line;text-align:center;'+
         'pointer-events:none;z-index:2147483000;max-width:min(92vw,560px);'+
-        'box-shadow:0 2px 10px rgba(0,0,0,.35)'; // wander8 badge always on top
+        'box-shadow:0 2px 10px rgba(0,0,0,.35)'; // wander9 badge always on top
       document.body.appendChild(hotBadgeEl);_hotBadgeLast=0;
     }
-    if(hotBadgeEl.parentNode!==document.body)document.body.appendChild(hotBadgeEl); // wander8 stay last/top
-    var _land=window.innerWidth>window.innerHeight; // wander8 compact in landscape
+    if(hotBadgeEl.parentNode!==document.body)document.body.appendChild(hotBadgeEl); // wander9 stay last/top
+    var _land=window.innerWidth>window.innerHeight; // wander9 compact in landscape
     hotBadgeEl.style.fontSize=_land?'11px':'12.5px';
     hotBadgeEl.style.padding=_land?'3px 9px':'5px 12px';
     hotBadgeEl.style.maxWidth=_land?'min(96vw,720px)':'min(92vw,560px)';
@@ -882,13 +884,13 @@ function updateInner(now){
   // their own half via the existing walkTarget synthetic stick;
   // any joystick input cancels instantly (above), tap-switch keeps
   // working, separation still never pushes the controlled hero.
-  if(idleT>1.2&&!joy.x&&!joy.y&&!walkTarget&&!waveActive(now)){ // wander8 start moving sooner after entering 3D
+  if(idleT>1.2&&!joy.x&&!joy.y&&!walkTarget&&!waveActive(now)){ // wander9 start moving sooner after entering 3D
     var _side=ownPos.x<0?-1:1;
     var _tx=_side*(0.45+hash01(ownPos.seed+7.7,Math.floor(now/5000))*1.5);
     var _tz=-1.6+hash01(ownPos.seed+3.1,Math.floor(now/5000))*2.0;
     var _wt=safeWalkTarget(_tx,_tz);
     if(Math.hypot(_wt.x-ownPos.x,_wt.z-ownPos.z)>0.55){_wt.idleStroll=true;walkTarget=_wt;idleT=0;}
-    else{ // wander8 watchdog: target too close -> stroll the other way, never stop after one pass
+    else{ // wander9 watchdog: target too close -> stroll the other way, never stop after one pass
       var _wt2=safeWalkTarget(-_tx,_tz);
       if(Math.hypot(_wt2.x-ownPos.x,_wt2.z-ownPos.z)>0.55){_wt2.idleStroll=true;walkTarget=_wt2;idleT=0;}
       else idleT=0.9; // retry in 0.3s with a new hash bucket soon

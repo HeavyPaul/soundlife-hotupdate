@@ -11,8 +11,8 @@ button.on{background:#0f766e;color:#fff}
    a problem, rerun only the bad one. HUD left column below Select,
    mark column right below Dart Back; caption/Stop/Landscape zones and
    joystick (bottom-left) stay clear, nothing overlaps or truncates. */
-#rdhud{position:fixed;top:calc(env(safe-area-inset-top,0px) + 74px);left:calc(env(safe-area-inset-left,0px) + 8px);z-index:10;display:none;width:82px;opacity:.92; /* room-hotfix HUD covers less stage */ /*2.9.171 HUD portrait 96, stage/head clear*/box-sizing:border-box;color:#eafff8;font-weight:700;transition:opacity .6s}
-#rdhud .card{background:rgba(6,42,46,.62);border-radius:14px;padding:7px 9px;margin-bottom:6px;box-sizing:border-box}
+#rdhud{position:fixed;top:calc(env(safe-area-inset-top,0px) + 74px);left:calc(env(safe-area-inset-left,0px) + 8px);z-index:10;display:none;width:76px;opacity:.78; /* room-hotfix HUD covers less stage */ /*2.9.171 HUD portrait 96, stage/head clear*/box-sizing:border-box;color:#eafff8;font-weight:700;transition:opacity .6s}
+#rdhud .card{background:rgba(6,42,46,.5);border-radius:14px;padding:7px 9px;margin-bottom:6px;box-sizing:border-box}
 #rdcoverimg{display:block;width:100%;height:44px;object-fit:cover;object-position:top center;border-radius:9px;background:#f3dfba}
 #rdcoverlbl{font-size:11px;line-height:1.25;margin-top:4px;overflow-wrap:anywhere}
 #rdnow{font-size:11.5px;line-height:1.3;color:#5eead4;overflow-wrap:anywhere}
@@ -25,8 +25,8 @@ body.rd-on #panel{display:none}
 body.rd-close #rdhud{width:72px;opacity:.45}
 body.rd-close #rdcoverimg{height:44px}
 body.rd-close #rdcoverlbl{display:none}
-#rdmarkbar{position:fixed;top:calc(env(safe-area-inset-top,0px) + 74px);right:calc(env(safe-area-inset-right,0px) + 12px);z-index:11;display:none;flex-direction:column;gap:5px;width:64px}
-#rdmarkbar button{min-height:38px;padding:5px 3px;font-size:12px;border-radius:13px;background:rgba(127,29,29,.92);color:#fff;border:2px solid #fecaca}
+#rdmarkbar{position:fixed;top:calc(env(safe-area-inset-top,0px) + 74px);right:calc(env(safe-area-inset-right,0px) + 12px);z-index:11;display:none;flex-direction:column;gap:5px;width:58px;opacity:.82}
+#rdmarkbar button{min-height:38px;padding:5px 3px;font-size:12px;border-radius:13px;background:rgba(127,29,29,.78);color:#fff;border:2px solid #fecaca}
 #rdcircle{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);z-index:12;display:none;width:min(62vw,300px);height:min(52vh,380px);border:5px solid #ef4444;border-radius:50%;pointer-events:none;box-sizing:border-box}
 #rdcircle span{position:absolute;left:50%;top:-16px;transform:translateX(-50%);background:#b91c1c;color:#fff;font-weight:800;font-size:13px;padding:4px 10px;border-radius:999px;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
 #rdsummary{position:fixed;right:12px;top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 124px) /*2.9.175 above Include-3D chip, no overlap*/;left:auto;transform:none;z-index:13;display:none;width:min(240px,52vw);max-height:44%; /*2.9.171 summary right-bottom small: never covers head/HUD*/overflow-y:auto;box-sizing:border-box;background:rgba(6,42,46,.82);color:#eafff8;border:2px solid #5eead4;border-radius:18px;padding:10px 12px;font-size:12.5px;line-height:1.4;font-weight:700;white-space:pre-line;overflow-wrap:anywhere}
@@ -41,9 +41,9 @@ body.rd-close #rdcoverlbl{display:none}
 #rdsummary{font-size:12px;max-height:44%}body.rd-close #rdcoverimg{height:44px}}
 #hotbadge{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);left:50%;transform:translateX(-50%);z-index:2147483000;display:block;visibility:visible;opacity:1;pointer-events:none;background:rgba(4,47,46,.88);color:#eafff8;border:1.5px solid #2dd4bf;border-radius:18px;padding:5px 12px;font-size:12.5px;font-weight:800;white-space:pre-line;text-align:center;line-height:1.35;max-width:min(92vw,560px);box-shadow:0 2px 10px rgba(0,0,0,.35)} /* wander5 Paul: visible hot-update + auto-walk badge */
 #hotbadge::first-letter{color:#4ade80}
-@media(orientation:landscape) and (max-height:500px){#hotbadge{top:calc(env(safe-area-inset-top,0px) + 4px);font-size:11px;padding:3px 9px;line-height:1.25;border-radius:14px;max-width:min(96vw,720px)}} /* wander8 compact landscape badge */
+@media(orientation:landscape) and (max-height:500px){#hotbadge{top:calc(env(safe-area-inset-top,0px) + 4px);font-size:11px;padding:3px 9px;line-height:1.25;border-radius:14px;max-width:min(96vw,720px)}} /* wander9 compact landscape badge */
 </style></head><body>
-<button id="pick">☰ 223</button><div id="hotbadge">● 熱更新 wander8 · Auto-walk tour ON</div><div id="panel"><div class="cap" id="rdcaplbl">223 · 測試／設計房</div><!--2.9.178 Paul screenshot: too many buttons, unclear start. ONE clear Start; everything else grouped/hidden under More tools.--><button id="b-rdall">▶ Start 223 Test</button><details id="rd-more"><summary>More tools</summary><div id="barrd"><button id="rd-yuna">Yuna</button><button id="rd-solar">Solar</button><button id="rd-yuna1">Bald Yuna</button><button id="rd-solar1">Bald Solar</button></div><button id="b-rd">▶ RD 3D Auto Tour</button><button id="b-qtour">▶ Quick tour · 4 heroes · 3s angles</button><button id="b-rdrerun">↻ Rerun only selected</button><div id="barrd2" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px"><button id="rd-long">Long test</button><button id="rd-turn">Slow turn</button><button id="rd-guide">Angle guide</button></div><div id="bar"><button id="b-yuna">Yuna</button><button id="b-solar">Solar</button><button id="b-yuna1">Bald Yuna</button><button id="b-solar1">Bald Solar</button><button id="b-luna">🐱 Luna</button><button id="b-echo">🐶 Echo</button></div><div id="bar2"><button id="b-starry">✦ Starry: Off</button><button id="b-zout">－ Zoom out</button><button id="b-zin">＋ Zoom in</button><button id="b-zreset">Reset view</button></div><div class="cap">Filming test</div><div id="bar3"><button id="b-front">Front</button><button id="b-side">Side</button><button id="b-back">Back</button><button id="b-stand">Stand</button><button id="b-walk">Walk</button><button id="b-run">Run</button><button id="b-petfree">Pets free: Off</button><button id="b-zoomcheck">Zoom check</button><button id="b-reset">Reset all</button></div></details></div><div id="loading"><div class="spin"></div><div>Heroes and pets are getting ready…</div></div>
+<button id="pick">☰ 223</button><div id="hotbadge">● 熱更新 wander9 · Auto-walk tour ON</div><div id="panel"><div class="cap" id="rdcaplbl">223 · 測試／設計房</div><!--2.9.178 Paul screenshot: too many buttons, unclear start. ONE clear Start; everything else grouped/hidden under More tools.--><button id="b-rdall">▶ Start 223 Test</button><details id="rd-more"><summary>More tools</summary><div id="barrd"><button id="rd-yuna">Yuna</button><button id="rd-solar">Solar</button><button id="rd-yuna1">Bald Yuna</button><button id="rd-solar1">Bald Solar</button></div><button id="b-rd">▶ RD 3D Auto Tour</button><button id="b-qtour">▶ Quick tour · 4 heroes · 3s angles</button><button id="b-rdrerun">↻ Rerun only selected</button><div id="barrd2" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px"><button id="rd-long">Long test</button><button id="rd-turn">Slow turn</button><button id="rd-guide">Angle guide</button></div><div id="bar"><button id="b-yuna">Yuna</button><button id="b-solar">Solar</button><button id="b-yuna1">Bald Yuna</button><button id="b-solar1">Bald Solar</button><button id="b-luna">🐱 Luna</button><button id="b-echo">🐶 Echo</button></div><div id="bar2"><button id="b-starry">✦ Starry: Off</button><button id="b-zout">－ Zoom out</button><button id="b-zin">＋ Zoom in</button><button id="b-zreset">Reset view</button></div><div class="cap">Filming test</div><div id="bar3"><button id="b-front">Front</button><button id="b-side">Side</button><button id="b-back">Back</button><button id="b-stand">Stand</button><button id="b-walk">Walk</button><button id="b-run">Run</button><button id="b-petfree">Pets free: Off</button><button id="b-zoomcheck">Zoom check</button><button id="b-reset">Reset all</button></div></details></div><div id="loading"><div class="spin"></div><div>Heroes and pets are getting ready…</div></div>
 <div id="rdcap"><span id="rdtxt"></span><div id="rdbar"><div id="rdfill"></div></div></div><button id="rdstop">■ Stop</button><div id="rdhud"><div class="card"><img id="rdcoverimg" alt=""><div id="rdcoverlbl"></div><div id="rdnow"></div></div><div class="card" id="rdcheck"></div><div class="card"><div id="rdfps"></div><div id="rdmarks"></div></div></div><div id="rdmarkbar"><button id="rdm-circle">◎ Mark</button><button id="rdm-head">Head</button><button id="rdm-hand">Hand</button><button id="rdm-feet">Feet</button><button id="rdm-skirt">Skirt</button><button id="rdm-other">Other</button></div><div id="rdcircle"><span id="rdcirclelbl"></span></div><div id="rdsummary"></div><canvas id="c"></canvas><script src="hero_frames.js?v=29174"></script><script>
 // UI labels follow app language (Paul: English is English, Chinese is
 // Chinese, Japanese is Japanese -- never mixed). Dart passes ?lang=xx;
@@ -51,9 +51,9 @@ body.rd-close #rdcoverlbl{display:none}
 var LANG=(function(){try{var m=location.search.match(/lang=([a-zA-Z_-]+)/);
  var l=(m?m[1]:(navigator.language||'en')).toLowerCase();
  return l.indexOf('zh')===0?'zh':l.indexOf('ja')===0?'ja':'en'}catch(e){return 'en'}})();
-var LBL={en:{pick:'☰ 223',badge:'● Hot update wander8 · Auto-walk tour ON',baldY:'Bald Yuna (test)',baldS:'Bald Solar (test)',starryOff:'✦ Starry: Off',starryOn:'✦ Starry: On',zoomOut:'－ Zoom out',zoomIn:'＋ Zoom in',resetView:'Reset view',shoot:'Filming test',front:'Front',side:'Side',back:'Back',stand:'Stand',walk:'Walk',run:'Run',petFreeOff:'Pets free: Off',petFreeOn:'Pets free: On',zoomCheck:'Zoom check',resetAll:'Reset all',loading:'Heroes and pets are getting ready…',prompt:'Tap Select (top left) to show heroes and pets',joy:'Joystick',petHi:'♥ Happy to see you!',baseRef:'Bald base · module reference',rd:'223 · 測試／設計房',rdGo:'▶ RD 3D Auto Tour',rdAll:'▶ Start 223 Test',rdAllDone:'RD All done ✓',rdStop:'■ Stop',rdStopAll:'■ Stop tour',rdDone:'RD 3D done ✓',rdLong:'Long test',rdTurn:'Slow turn',rdGuide:'Angle guide',rdSteps:['Front · full body','Face & hands close-up','Right side','Back','Left side','Walk toward camera','Walk away · back','Run · side','Run · front','Feet & skirt close-up','Front · full body']},
-zh:{pick:'☰ 223',badge:'● 熱更新 wander8 · 自動走巡覽 ON',baldY:'光頭Yuna（測試底）',baldS:'光頭Solar（測試底）',starryOff:'✦ 星空裝：關',starryOn:'✦ 星空裝：開',zoomOut:'－ 縮小',zoomIn:'＋ 放大',resetView:'重置視角',shoot:'拍攝測試',front:'正面',side:'側面',back:'背面',stand:'站立',walk:'走路',run:'跑步',petFreeOff:'寵物自由：關',petFreeOn:'寵物自由：開',zoomCheck:'放大檢查',resetAll:'全部重置',loading:'主角和寵物準備中…',prompt:'點左上角選擇，顯示主角和寵物',joy:'搖桿',petHi:'♥ 看到你好開心！',baseRef:'光頭底座 · 模組參考',rd:'223 · 測試／設計房',rdGo:'▶ RD 3D 自動巡演',rdAll:'▶ 開始 223 測試',rdAllDone:'RD 全自動完成 ✓',rdStop:'■ 停止',rdStopAll:'■ ツアーを停止',rdDone:'RD 3D 完成 ✓',rdLong:'長測試',rdTurn:'慢轉',rdGuide:'角度指南',rdSteps:['正面 · 全身','臉和手特寫','右側面','背面','左側面','向鏡頭走來','背向走遠','側面跑步','正面跑步','腳和裙子特寫','正面 · 全身']},
-ja:{pick:'☰ 223',badge:'● 熱更新 wander8 · 自動歩行ツアー ON',baldY:'坊主Yuna（テスト）',baldS:'坊主Solar（テスト）',starryOff:'✦ 星空：オフ',starryOn:'✦ 星空：オン',zoomOut:'－ 縮小',zoomIn:'＋ 拡大',resetView:'視点リセット',shoot:'撮影テスト',front:'正面',side:'横',back:'背面',stand:'立つ',walk:'歩く',run:'走る',petFreeOff:'ペット自由：オフ',petFreeOn:'ペット自由：オン',zoomCheck:'拡大チェック',resetAll:'全部リセット',loading:'ヒーローとペットを準備中…',prompt:'左上の選択をタップして表示',joy:'スティック',petHi:'♥ 会えてうれしい！',baseRef:'坊主ベース · モジュール基準',rd:'223 · 測試／設計房',rdGo:'▶ RD 3D 自動ツアー',rdAll:'▶ 223テスト開始',rdAllDone:'RD 全自動完了 ✓',rdStop:'■ 停止',rdStopAll:'■ ツアーを停止',rdDone:'RD 3D 完了 ✓',rdLong:'ロング',rdTurn:'ゆっくり回転',rdGuide:'角度ガイド',rdSteps:['正面 · 全身','顔と手アップ','右横','背面','左横','カメラへ歩く','背を向けて歩く','横向きラン','正面ラン','足とスカートアップ','正面 · 全身']}}[LANG];
+var LBL={en:{pick:'☰ 223',badge:'● Hot update wander9 · Auto-walk tour ON',baldY:'Bald Yuna (test)',baldS:'Bald Solar (test)',starryOff:'✦ Starry: Off',starryOn:'✦ Starry: On',zoomOut:'－ Zoom out',zoomIn:'＋ Zoom in',resetView:'Reset view',shoot:'Filming test',front:'Front',side:'Side',back:'Back',stand:'Stand',walk:'Walk',run:'Run',petFreeOff:'Pets free: Off',petFreeOn:'Pets free: On',zoomCheck:'Zoom check',resetAll:'Reset all',loading:'Heroes and pets are getting ready…',prompt:'Tap Select (top left) to show heroes and pets',joy:'Joystick',petHi:'♥ Happy to see you!',baseRef:'Bald base · module reference',rd:'223 · 測試／設計房',rdGo:'▶ RD 3D Auto Tour',rdAll:'▶ Start 223 Test',rdAllDone:'RD All done ✓',rdStop:'■ Stop',rdStopAll:'■ Stop tour',rdDone:'RD 3D done ✓',rdLong:'Long test',rdTurn:'Slow turn',rdGuide:'Angle guide',rdSteps:['Front · full body','Face & hands close-up','Right side','Back','Left side','Walk toward camera','Walk away · back','Run · side','Run · front','Feet & skirt close-up','Front · full body']},
+zh:{pick:'☰ 223',badge:'● 熱更新 wander9 · 自動走巡覽 ON',baldY:'光頭Yuna（測試底）',baldS:'光頭Solar（測試底）',starryOff:'✦ 星空裝：關',starryOn:'✦ 星空裝：開',zoomOut:'－ 縮小',zoomIn:'＋ 放大',resetView:'重置視角',shoot:'拍攝測試',front:'正面',side:'側面',back:'背面',stand:'站立',walk:'走路',run:'跑步',petFreeOff:'寵物自由：關',petFreeOn:'寵物自由：開',zoomCheck:'放大檢查',resetAll:'全部重置',loading:'主角和寵物準備中…',prompt:'點左上角選擇，顯示主角和寵物',joy:'搖桿',petHi:'♥ 看到你好開心！',baseRef:'光頭底座 · 模組參考',rd:'223 · 測試／設計房',rdGo:'▶ RD 3D 自動巡演',rdAll:'▶ 開始 223 測試',rdAllDone:'RD 全自動完成 ✓',rdStop:'■ 停止',rdStopAll:'■ ツアーを停止',rdDone:'RD 3D 完成 ✓',rdLong:'長測試',rdTurn:'慢轉',rdGuide:'角度指南',rdSteps:['正面 · 全身','臉和手特寫','右側面','背面','左側面','向鏡頭走來','背向走遠','側面跑步','正面跑步','腳和裙子特寫','正面 · 全身']},
+ja:{pick:'☰ 223',badge:'● 熱更新 wander9 · 自動歩行ツアー ON',baldY:'坊主Yuna（テスト）',baldS:'坊主Solar（テスト）',starryOff:'✦ 星空：オフ',starryOn:'✦ 星空：オン',zoomOut:'－ 縮小',zoomIn:'＋ 拡大',resetView:'視点リセット',shoot:'撮影テスト',front:'正面',side:'横',back:'背面',stand:'立つ',walk:'歩く',run:'走る',petFreeOff:'ペット自由：オフ',petFreeOn:'ペット自由：オン',zoomCheck:'拡大チェック',resetAll:'全部リセット',loading:'ヒーローとペットを準備中…',prompt:'左上の選択をタップして表示',joy:'スティック',petHi:'♥ 会えてうれしい！',baseRef:'坊主ベース · モジュール基準',rd:'223 · 測試／設計房',rdGo:'▶ RD 3D 自動ツアー',rdAll:'▶ 223テスト開始',rdAllDone:'RD 全自動完了 ✓',rdStop:'■ 停止',rdStopAll:'■ ツアーを停止',rdDone:'RD 3D 完了 ✓',rdLong:'ロング',rdTurn:'ゆっくり回転',rdGuide:'角度ガイド',rdSteps:['正面 · 全身','顔と手アップ','右横','背面','左横','カメラへ歩く','背を向けて歩く','横向きラン','正面ラン','足とスカートアップ','正面 · 全身']}}[LANG];
 function setLbl(id,t){var e=document.getElementById(id);if(e)e.textContent=t}
 setLbl('pick',LBL.pick);setLbl('hotbadge',LBL.badge);setLbl('b-yuna1',LBL.baldY);setLbl('b-solar1',LBL.baldS);
 setLbl('b-starry',LBL.starryOff);setLbl('b-zout',LBL.zoomOut);setLbl('b-zin',LBL.zoomIn);
@@ -592,11 +592,11 @@ function rdApply(i){var st=RD_STEPS[i];rdStep=i;rdT0=performance.now();
  rdEl('rdnow').textContent='RD: '+labels[rdWho]+' · '+LBL.rdSteps[i]+' · '+st[1]+'°';
  rdCheckRender();rdFadeReset(false);}
 function rdPost(m){try{RdBridge.postMessage(m)}catch(e){}} // 2.9.157 Dart: auto record/send (creator test rule)
-function rdAllStart(){if(qTour)qTourStop(false,true);['yuna','solar','yuna1','solar1'].forEach(queueHeroFrames); // 2.9.170 bald frames load from the start, ready by their turn
+function rdAllStart(){if(qTour)qTourStop(false,'rd');['yuna','solar','yuna1','solar1'].forEach(queueHeroFrames); // 2.9.170 bald frames load from the start, ready by their turn
  rdAllQueue=['yuna','solar','yuna1','solar1'];rdAllMode=true;rdRerunMode=false;rdAllIdx=0;rdLong=false;rdResetFlow(); // 2.9.162 slower/clearer: pace 1.0 + 3s cover hold per hero + 6s summary, RD ~190s + 3D 40+40 = ~270s, ~90MB target (300s/90MB first)
  document.getElementById('rd-long').className='';
  rdPost('rd-all-start');document.getElementById('rdstop').textContent=LBL.rdStopAll;rdWho=rdAllQueue.shift();rdStart();}
-function rdStart(){if(qTour)qTourStop(false,true);rdLoops=0;rdLandMode=false;rdLandQueue=null;rdLandStep=-1;rdSolo(rdWho);rdOn=true;document.body.classList.add('rd-on');
+function rdStart(){if(qTour)qTourStop(false,'rd');rdLoops=0;rdLandMode=false;rdLandQueue=null;rdLandStep=-1;rdSolo(rdWho);rdOn=true;document.body.classList.add('rd-on');
  document.getElementById('panel').classList.remove('open');
  document.getElementById('rdcap').style.display='block';
  document.getElementById('rdstop').style.display='block';rdHudShow();rdApply(0);
@@ -638,10 +638,10 @@ document.getElementById('rd-guide').onclick=function(){rdGuide=!rdGuide;this.cla
 // resume via window.__slTourResume(). No Dart ack in 4s (old app
 // hot update, browser) = keep looping here, never hang. Joystick
 // or an RD button stops the auto sequence and tells Dart.
-var qTour=null,qTourManualStop=false,qTourStoppedAt=0; // wander8 watchdog: loop forever unless Paul manually stops
+var qTour=null,qTourManualStop=false,qTourStoppedAt=0; // wander9 watchdog: self-stop restarts 3s, joystick pause resumes after 20s idle, RD takeover stays stopped
 function qTourPost(m){try{RdBridge.postMessage(m)}catch(e){}}
 function qTourStop(restore,manual){
- if(manual)qTourManualStop=true; // joystick/RD takeover: watchdog stays off
+ if(manual)qTourManualStop=(manual==='rd'?'rd':'joy'); // wander9 RD stays stopped, joystick only pauses
  qTourStoppedAt=performance.now();
  if(!qTour)return;qTour=null;hotBadgeUpdate(true);
  qTourPost('sl-tour-stop');
@@ -694,7 +694,10 @@ function _hotStatusText(now){
   parts.push(LANG==='zh'?('巡覽第'+(qTour.loops+1)+'圈 · '+(qTour.whoLabel||'')+' '+(qTour.step+1)+'/'+QTOUR_STEPS.length+' · 下一步 '+left+'s')
    :LANG==='ja'?('ツアー'+(qTour.loops+1)+'周目 · '+(qTour.whoLabel||'')+' '+(qTour.step+1)+'/'+QTOUR_STEPS.length+' · 次まで '+left+'s')
    :('Tour cycle '+(qTour.loops+1)+' · '+(qTour.whoLabel||'')+' '+(qTour.step+1)+'/'+QTOUR_STEPS.length+' · next step '+left+'s'));}
- else parts.push(LANG==='zh'?'巡覽已停（搖桿/RD接手）':LANG==='ja'?'ツアー停止（スティック/RD）':'Tour stopped (joystick/RD)');
+ else if(qTourManualStop==='joy'){var _rs=Math.max(0,Math.ceil(20-(now-qTourStoppedAt)/1000));
+  parts.push(LANG==='zh'?('巡覽暫停（搖桿）· 閒置 '+_rs+'s 後自動繼續'):LANG==='ja'?('ツアー一時停止 · '+_rs+'s 後に再開'):('Tour paused (joystick) · resumes in '+_rs+'s idle'))}
+ else if(qTourManualStop==='rd')parts.push(LANG==='zh'?'巡覽已停（RD接手）':LANG==='ja'?'ツアー停止（RD）':'Tour stopped (RD)');
+ else parts.push(LANG==='zh'?'巡覽重啟中…':LANG==='ja'?'ツアー再開中…':'Tour restarting…');
  var live=s?(s.live||s):null,ls=live?(live.liveState||live.state):null;
  if(s&&(typeof s.hotChecks==='number'||ls)){
   var next=(typeof s.nextHotCheckSec==='number')?Math.max(0,Math.ceil(s.nextHotCheckSec))
@@ -704,14 +707,16 @@ function _hotStatusText(now){
  }else parts.push(LANG==='zh'?'熱檢查次數/下次秒數/Lumia連線：等待狀態注入…'
    :LANG==='ja'?'熱チェック回数/次回秒数/Lumia接続：状態待ち…'
    :'Hot-check count/next/Lumia link: waiting for status…');
- var remind=(ls==='live')
-  ?(LANG==='zh'?'記得回RD點「檢查熱更新」':LANG==='ja'?'RDで「熱更新チェック」を忘れずに':'Reminder: in RD tap Check hot update')
+ var remind=s // wander9: 192 auto-checks anywhere, no RD tap needed
+  ?((ls==='live')
+   ?(LANG==='zh'?'熱更新會自己檢查 · Lumia連線中':LANG==='ja'?'熱更新は自動チェック · Lumia接続中':'Hot update auto-checks itself · Lumia live')
+   :(LANG==='zh'?'熱更新會自己檢查 · 記得回RD點「即時給 Lumia 看」':LANG==='ja'?'熱更新は自動チェック · RDで「Lumiaにライブ」を忘れずに':'Hot update auto-checks itself · in RD tap Live for Lumia'))
   :(LANG==='zh'?'記得回RD點「即時給 Lumia 看」＋「檢查熱更新」':LANG==='ja'?'RDで「Lumiaにライブ」＋「熱更新チェック」を忘れずに':'Reminder: in RD tap Live for Lumia + Check hot update');
  return LBL.badge+'\n'+parts.join(' · ')+'\n'+remind;
 }
 function hotBadgeUpdate(force,now){now=now||performance.now();
  if(!force&&now-_hotBadgeLast<240)return;_hotBadgeLast=now;
- var e=document.getElementById('hotbadge');if(!e)return;e.style.display='block';e.style.visibility='visible';e.style.opacity='1'; // wander8 badge never hidden
+ var e=document.getElementById('hotbadge');if(!e)return;e.style.display='block';e.style.visibility='visible';e.style.opacity='1'; // wander9 badge never hidden
  var t=_hotStatusText(now);if(e.textContent!==t)e.textContent=t}
 try{window.__slStatusUpdate=function(){hotBadgeUpdate(true)}}catch(e){}
 
@@ -729,11 +734,14 @@ function qTourNext(now){
  var st=QTOUR_STEPS[qTour.step];qTour.t0=now;
  qTour.zoomT=st[1];hotBadgeUpdate(true,now);
 }
+function qTourWatchdog(now){ // wander9 shared by tick + interval
+ if(qTour||rdOn)return;
+ if(joy.x||joy.y){qTourStoppedAt=now;return} // still holding stick: idle clock resets
+ var wait=qTourManualStop==='joy'?20000:3000;
+ if(qTourManualStop!=='rd'&&now-qTourStoppedAt>wait)qTourStart()}
 function qTourTick(now){
- if(!qTour){ // wander8 watchdog: finished/stopped by itself -> start again, loop forever
-  if(!qTourManualStop&&!rdOn&&!joy.x&&!joy.y&&now-qTourStoppedAt>3000)qTourStart();
-  return}
- if(rdOn){qTourManualStop=true;qTourStoppedAt=now;qTour=null;hotBadgeUpdate(true);return} // RD tour takes over
+ if(!qTour){qTourWatchdog(now);return}
+ if(rdOn){qTourManualStop='rd';qTourStoppedAt=now;qTour=null;hotBadgeUpdate(true);return} // RD tour takes over
  if(joy.x||joy.y){qTourStop(true,true);return} // Paul grabs stick: tour ends, family back
  if(qTour.waiting){ // waiting for Dart phase change; fallback loop
   if(now-qTour.waiting>4000&&!(qTour.holdUntil&&now<qTour.holdUntil)){qTour.waiting=0;qTour.holdUntil=0;
@@ -750,9 +758,7 @@ function qTourTick(now){
  if((now-qTour.t0)/1000>=st[0])qTourNext(now);
 }
 document.getElementById('b-qtour').onclick=qTourStart;
-setInterval(function(){ // wander8 watchdog even if draw loop stalls
- if(!qTour&&!qTourManualStop&&!rdOn&&!joy.x&&!joy.y&&performance.now()-qTourStoppedAt>3000)qTourStart();
-},1000);
+setInterval(function(){qTourWatchdog(performance.now())},1000); // wander9 watchdog even if draw loop stalls
 document.getElementById('b-rd').onclick=function(){rdAllQueue=null;rdAllMode=false;rdRerunMode=false;rdResetFlow();rdStart()};
 document.getElementById('b-rdall').onclick=rdAllStart; // 2.9.157 Paul one-tap all
 document.getElementById('b-rdrerun').onclick=rdRerunStart; // 2.9.162 only the bad one
@@ -1416,13 +1422,6 @@ function draw(now){rdFpsTick(now);rdTick(now);qTourTick(now);if(!rdOn&&rdSummary
   ctx.strokeStyle='rgba(15,118,110,.25)';ctx.beginPath();
   ctx.ellipse(W/2,H*.765,Math.min(W*.28,230),19,0,0,7);ctx.stroke();
   if(rdGuide){ // best-angle guide: photo/design in, system knows the turn
-   ctx.fillStyle='rgba(6,42,46,.75)';ctx.font='bold 12px sans-serif';ctx.textAlign='center';
-   var angs=[[-90,'L',6],[0,'FRONT',46],[90,'R',6],[180,'BACK',-40]]; // wander8 FRONT below ring, BACK above ring, L/R at sides: never overlap
-   ctx.lineWidth=3;ctx.strokeStyle='rgba(234,255,248,.85)';
-   for(var ai=0;ai<angs.length;ai++){var ax=W/2+Math.sin(angs[ai][0]*Math.PI/180)*Math.min(W*.42,340);
-    ctx.strokeText(angs[ai][1],ax,H*.765+angs[ai][2]);
-    ctx.fillText(angs[ai][1],ax,H*.765+angs[ai][2]);
-    ctx.beginPath();ctx.arc(ax,H*.765+Math.cos(angs[ai][0]*Math.PI/180)*8,3,0,7);ctx.fill();}
    ctx.fillText(Math.round(((face%360)+360)%360)+'°',44,86);} // 2.9.157 degrees corner, not over head
  }
  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality=rdOn?'low':'medium'; // 2.9.169
@@ -1447,6 +1446,15 @@ function draw(now){rdFpsTick(now);rdTick(now);qTourTick(now);if(!rdOn&&rdSummary
  renderList.sort(function(a,b){return a.py-b.py});
  renderList.forEach(function(it){it.draw()});
  drawLabels(labelList);
+ if(rdSoloMode&&rdGuide){ // wander9 floor labels AFTER heroes (skirt no longer clips FRONT), clamped on-screen
+  ctx.fillStyle='rgba(6,42,46,.8)';ctx.font='bold 12px sans-serif';ctx.textAlign='center';
+  var angs=[[-90,'L',6],[0,'FRONT',32],[90,'R',6],[180,'BACK',-36]];
+  ctx.lineWidth=3;ctx.strokeStyle='rgba(234,255,248,.9)';
+  for(var ai=0;ai<angs.length;ai++){var ax=W/2+Math.sin(angs[ai][0]*Math.PI/180)*Math.min(W*.34,280);
+   ax=Math.max(30,Math.min(W-30,ax)); // L/R never clipped at screen edge
+   var ay=Math.max(70,Math.min(H-64,H*.765+angs[ai][2])); // FRONT clear of bottom UI
+   ctx.strokeText(angs[ai][1],ax,ay);ctx.fillText(angs[ai][1],ax,ay);
+   ctx.beginPath();ctx.arc(ax,H*.765+Math.cos(angs[ai][0]*Math.PI/180)*8,3,0,7);ctx.fill();}}
  var j=joyPos();
  if(!rdOn&&!rdSoloMode){ // 2.9.164 RD tour is automatic: no joystick over caption/stage
  ctx.fillStyle='rgba(15,118,110,.14)';ctx.beginPath();ctx.arc(j.x,j.y,58,0,7);ctx.fill();
