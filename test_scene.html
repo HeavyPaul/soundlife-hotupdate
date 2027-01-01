@@ -415,13 +415,13 @@ function resetAll(){
  for(var pw in shownPet)shownPet[pw]=true;
   petState.luna.x=.13;petState.luna.y=.76;petState.echo.x=.87;petState.echo.y=.76;
  for(var iw in idleLife){idleLife[iw].ox=0;idleLife[iw].oy=0;idleLife[iw].tx=0;idleLife[iw].ty=0;}
- ['luna','echo'].forEach(function(w){var ps=petState[w];ps.face=0;ps.dir='front';ps.idle=0;ps.happy=0;ps.wait=0;ps.wx=ps.x+(w=='luna'?.10:-.10);ps.wy=ps.y+.03});
+ ['luna','echo'].forEach(function(w){var ps=petState[w];ps.face=0;ps.dir='front';ps.idle=0;ps.happy=0;ps.wait=0;ps.wx=ps.x+(w=='luna'?.17:-.17);ps.wy=ps.y+.02});
  document.querySelectorAll('#panel button').forEach(function(b){b.className=''});
  ['yuna','solar','luna','echo'].forEach(function(w){document.getElementById('b-'+w).className='on'});
  document.getElementById('b-starry').textContent=LBL.starryOff;
  document.getElementById('b-petfree').textContent=LBL.petFreeOff;
  testSel='yuna';
- for(var tw in tState){var ts=tState[tw];ts.ax=(tw.indexOf('yuna')===0?.275:.725);ts.ay=.76;ts.ox=0;ts.oy=0;ts.tx=(tw.indexOf('yuna')===0?.09:-.09);ts.ty=.03;ts.wait=.3;ts.dir='front';ts.intent='stroll'}
+ for(var tw in tState){var ts=tState[tw];ts.ax=(tw.indexOf('yuna')===0?.275:.725);ts.ay=.76;ts.ox=0;ts.oy=0;ts.tx=(tw.indexOf('yuna')===0?-.11:.11);ts.ty=.02;ts.wait=0;ts.dir='front';ts.intent='stroll'} // wander3 walk from frame 1, outward
  rs();
 }
 function faceTo(deg){faceTarget=deg; // turn like a person, never instant-swap
@@ -961,7 +961,7 @@ function petItem(who,now,dt,labelList,centers){
   else{
    tx=ps.wx;ty=ps.wy;
    if(Math.hypot(tx-ps.x,(ty-ps.y)*1.6)<.02){
-    ps.wait=.7+rnd()*1.8; // 2.9.152 pets not anchored
+    ps.wait=.35+rnd()*.9; // wander3 short pause, pets keep living
     // 2.9.164 wander target rejects hero ellipses (no walking into legs)
     for(var tr=0;tr<5;tr++){
      ps.wx=petFree?(.24+rnd()*.52):Math.max(.24,Math.min(.76,(who=='luna'?.30:.70)+(rnd()-.5)*.24)); // room2 wander inside
@@ -970,7 +970,8 @@ function petItem(who,now,dt,labelList,centers){
      (centers||[]).forEach(function(c){
       var qx=(ps.wx-c.cx)/.13,qy=(ps.wy-c.cy)/.045;
       if(qx*qx+qy*qy<1)clash=true});
-     if(!clash)break;}
+     if(!clash&&Math.hypot(ps.wx-ps.x,ps.wy-ps.y)>.14)break; // wander3 real trip, not a shuffle
+     if(tr===4)break;}
    }
   }
  }
@@ -978,7 +979,7 @@ function petItem(who,now,dt,labelList,centers){
  var dx=tx-ps.x,dy=(ty-ps.y)*1.6,dist=Math.hypot(dx,dy);
  var speed=0;
  if(dist>.008){
-  var vmax=(run?.95:.64)*Math.max(.62,Math.min(1,(W/H)/.85)); // 2.9.82 agile catch-up
+  var vmax=(run?.30:.17)*Math.max(.62,Math.min(1,(W/H)/.85)); // wander3 visible trot (was .64 zip-then-sit, read as no walk)
   // 2.9.152 no teleport-to-hero (was linked/anchored jump)
   var step=Math.min(dist,vmax*dt*(1.0+Math.min(1.5,dist*6.5)));
   ps.x+=dx/dist*step;ps.y+=dy/1.6/dist*step;speed=step/Math.max(dt,.001);
@@ -1067,28 +1068,39 @@ function heroItem(who,idx,now,dt,heroBase,step2,widthK,jog,labelList){
  var st=tState[who];st.off=off;
  var isSel=slotOf(who)===slotOf(testSel);
  var cMoving=false;
- if(isSel){st.ax=x+off;st.ay=y;st.ox=0;st.oy=0}
- else{ // 2.9.152 companion: own anchor wander, own dir/phase, never follows selected
+ // wander3 (Paul 191: no auto-walk seen): old code only the companion
+ // wandered, as an exponential glide (dt*2.4) to a near target then
+ // rest/look 1.2-3.2s -- selected Yuna never moved, Solar crept then
+ // froze in a walk pose, panel hid Yuna+Luna. Now: BOTH heroes stroll
+ // at constant visible speed whenever nobody is driving them (selected
+ // included, 223 only; joystick/gait/RD tour take over instantly and
+ // the stroll offset eases back, no snap). Targets are always far.
+ var selIdle=isSel&&!moving&&testGait===0&&!rdOn&&!rdSoloMode;
+ if(isSel){st.ax=x+off;st.ay=y;
+  if(!selIdle){var _ek=1-Math.exp(-6*dt);st.ox+=(0-st.ox)*_ek;st.oy+=(0-st.oy)*_ek}}
+ if(!isSel||selIdle){
   var cdx=st.tx-st.ox,cdy=st.ty-st.oy;
   if(st.wait>0)st.wait-=dt;
-  else if(Math.hypot(cdx,cdy)<.006){ // 2.9.189 intention rest/look/stroll/approach, never into selected
-   var _intent=['stroll','stroll','approach','stroll','look','stroll','approach','rest'][Math.floor(rnd()*8)%8];st.intent=_intent;
-   if(_intent==='rest'){st.wait=1.6+rnd()*1.6;st.dir='front';st.tx=st.ox;st.ty=st.oy}
-   else if(_intent==='look'){st.wait=1.2+rnd()*1.2;st.dir=rnd()<.5?'left':'right';st.tx=st.ox;st.ty=st.oy}
-   else if(_intent==='approach'){st.wait=0;st.tx=(st.ax<.5?1:-1)*.10;st.ty=(rnd()-.5)*.05}
-   else{st.wait=0;st.tx=(rnd()<.5?-1:1)*(.07+rnd()*.09);st.ty=(rnd()-.5)*.10}
+  else if(Math.hypot(cdx,cdy)<.008){
+   var _intent=['stroll','stroll','approach','stroll','stroll','approach','stroll','look'][Math.floor(rnd()*8)%8];st.intent=_intent;
+   if(_intent==='look'){st.wait=.8+rnd()*.7;st.dir=rnd()<.5?'left':'right';st.tx=st.ox;st.ty=st.oy}
+   else if(_intent==='approach'){st.wait=0;st.tx=(st.ax<.5?1:-1)*(.09+rnd()*.05);st.ty=(rnd()-.5)*.06;
+    if(Math.abs(st.tx-st.ox)<.12)st.tx=-st.tx}
+   else{st.wait=0;var _side=st.ox>.02?-1:st.ox<-.02?1:(rnd()<.5?-1:1);
+    st.tx=_side*(.10+rnd()*.06);st.ty=(rnd()-.5)*.09}
    st.tx=Math.max(-.16,Math.min(.16,st.tx));st.ty=Math.max(-.06,Math.min(.08,st.ty))}
-  if(st.wait<=0){cdx=st.tx-st.ox;cdy=st.ty-st.oy;var ck=Math.min(1,dt*2.4);st.ox+=cdx*ck;st.oy+=cdy*ck;
-   cMoving=Math.hypot(cdx,cdy)>.010;
+  if(st.wait<=0){cdx=st.tx-st.ox;cdy=st.ty-st.oy;
+   var _cd=Math.hypot(cdx,cdy),_step=Math.min(_cd,dt*.062); // constant speed ~.062 width/s
+   if(_cd>.001){st.ox+=cdx/_cd*_step;st.oy+=cdy/_cd*_step}
+   cMoving=_cd>.008;
    if(cMoving){st.dir=Math.abs(cdy*1.6)>Math.abs(cdx)?(cdy<0?'back':'front'):(cdx<0?'left':'right');
-    st.phase+=dt*5.2}}
-  else if(st.wait>2.2)st.dir='front';
+    st.phase+=dt*6.0}}
  }
  var idleOn=isSel&&!moving&&testGait===0&&faceTarget===null&&dir==='front';
  var il=idleStep(who,dt,idleOn);
  // 2.9.164 depth scale from OWN feet (companion ay+oy, not the
  // controlled hero's y): .78 at the horizon band to 1.12 up close.
- var feetY=isSel?y+il.oy:st.ay+st.oy;
+ var feetY=isSel?y+il.oy+st.oy:st.ay+st.oy; // wander3 selected stroll depth
  var scale=.78+.34*Math.max(0,Math.min(1,(feetY-.64)/.23));
  // 2.9.149 landscape: height-led sizing so heroes fit the short
  // stage with aspect preserved (never tall-narrow).
@@ -1103,17 +1115,17 @@ function heroItem(who,idx,now,dt,heroBase,step2,widthK,jog,labelList){
   if(_ju<1)bob+=hh*.18*4*_ju*(1-_ju)}
  var savedDir=dir,savedRun=run;
  if(idleOn&&il.glance)dir=il.glance; // own varied idle pose
- if(!isSel){dir=st.dir;run=false} // companion own facing, never linked turn
- var key=(!isSel&&cMoving&&(dir==='left'||dir==='right')&&imgs[who+'_legs'])?who+'_legs':frameKey(who,ph),im=(starryOn?imgsS:imgs)[key];
- var px=isSel?(x+off+il.ox)*W+camX:(st.ax+st.ox)*W+camX;
- var py=isSel?(y+il.oy)*H+camY:(st.ay+st.oy)*H+camY;
+ if(!isSel||(selIdle&&cMoving)){dir=st.dir;run=false} // wander3 own facing while strolling
+ var key=((!isSel||selIdle)&&cMoving&&(dir==='left'||dir==='right')&&imgs[who+'_legs'])?who+'_legs':frameKey(who,ph),im=(starryOn?imgsS:imgs)[key];
+ var px=isSel?(x+off+il.ox+st.ox)*W+camX:(st.ax+st.ox)*W+camX; // wander3
+ var py=isSel?(y+il.oy+st.oy)*H+camY:(st.ay+st.oy)*H+camY; // wander3
  st.sx=px;st.sy=py-hh*.45;st.sr=hh*.42;
  var frameWait=false;
  if(!im||!im.complete||!im.naturalWidth){im=(starryOn?imgsS:imgs)[who+'_front'];
   frameWait=key!==who+'_front';key=who+'_front'} // 2.9.170 honest: front stand-in is labelled, never faked as turned
  var myDir=dir,myRun=run;
  dir=savedDir;run=savedRun;
- var amp=isSel?(testGait===3?0:(moving?(run?1:(jog?.82:.52)):0)):(cMoving?.45:0); // 2.9.152; jump: legs still, body arcs
+ var amp=isSel?(testGait===3?0:(moving?(run?1:(jog?.82:.52)):(selIdle&&cMoving?.55:0))):(cMoving?.55:0); // wander3 clearer leg swing while strolling
  if(!rdSoloMode)labelList.push({t:labels[who],x:px,y:py+18, // 2.9.164 feet-centre anchor; RD: caption carries the name
   sub:(who==='yuna1'||who==='solar1')?LBL.baseRef:null});
  return {py:py,draw:function(){
