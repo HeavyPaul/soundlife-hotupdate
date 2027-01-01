@@ -1,5 +1,5 @@
 {
-  "version": "2.9.189-wander1",
+  "version": "2.9.190",
   "minAppVersion": "2.9.188",
   "files": [
     {
@@ -10,15 +10,15 @@
     },
     {
       "name": "test_scene.html",
-      "sha256": "9fa16bf8cca2ec1079b957cd8971a50fe02c5a808f373cde2f148dc117d87519",
-      "size": 535281,
-      "url": "https://raw.githubusercontent.com/HeavyPaul/soundlife-hotupdate/main/test_scene.html?v=wander1"
+      "sha256": "4ab8aaa679cd3992c78a189c25fed45a89e8c881217013560d73710c27e93fc8",
+      "size": 535162,
+      "url": "https://raw.githubusercontent.com/HeavyPaul/soundlife-hotupdate/main/test_scene.html?v=190room2"
     },
     {
       "name": "heroes_room.js",
-      "sha256": "f3de7cd616d88e31b1c830e2694eb06c73d2813fa4d3e414681a8decdfd6e3e4",
-      "size": 527426,
-      "url": "https://raw.githubusercontent.com/HeavyPaul/soundlife-hotupdate/main/heroes_room.js?v=wander1"
+      "sha256": "5a7cff0c5c19f83d4c901351206bd9f8e62a7a55c5d7c9ab34d65e15546924dc",
+      "size": 527430,
+      "url": "https://raw.githubusercontent.com/HeavyPaul/soundlife-hotupdate/main/heroes_room.js?v=190room2"
     }
   ]
 }

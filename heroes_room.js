@@ -206,7 +206,7 @@ function heroHomeState(who,seed){return {x:HOME[who].x,z:HOME[who].z,
   // Short staggered first pause only. The old 2.5+seed*1.7 PLUS a
   // second wait inside wanderTarget meant the companion first moved
   // 10-16s after entry: the whole family stood in a row (Paul).
-  wait:seed<1?.5:.3,phase:seed};}
+  wait:seed<1?1.8:1.1,phase:seed};}
 // Portrait display-x fit: state positions/zones stay independent and
 // nobody is moved by rotation, but the billboards are placed at
 // x*dispK so all four centres are inside the narrow portrait frame
@@ -898,7 +898,7 @@ function updateInner(now){
     if(!petPos[name]){ // fixed home anchor, never beside controlled
       petPos[name]={x:HOME[name].x,z:HOME[name].z,ax:HOME[name].x,az:HOME[name].z,
         tx:HOME[name].x,tz:HOME[name].z,vx:0,vz:0,trip:false,
-        wait:name==='luna'?.3:.6,seed:name==='luna'?1.7:4.2};
+        wait:name==='luna'?0.7:1.6,seed:name==='luna'?1.7:4.2};
     }
     var pp=petPos[name];
     // 2.9.149 pause -> tiny stroll around OWN anchor -> pause, with
