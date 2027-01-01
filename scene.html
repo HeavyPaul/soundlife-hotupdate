@@ -3151,7 +3151,7 @@
     // enlarge (close on family), null/1 = back to normal framing.
     setTourZoom: function (k) {
       if (k == null || !(k > 0)) { tourZoomActive = false; tourZoomK = 1; }
-      else { tourZoomActive = true; tourZoomK = Math.max(0.6, Math.min(2.2, k)); }
+      else { tourZoomActive = true; tourZoomK = Math.max(0.6, Math.min(window.innerWidth>window.innerHeight?1.35:2.2, k)); } // wander10 landscape cap
       resize(); // recompute FOV target for current aspect
       return tourZoomK;
     },

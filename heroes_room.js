@@ -679,27 +679,24 @@ function _hotStatusText(){ // 192 Paul 18:54: update count / next
  // real Dart numbers replace the note automatically.
  var s=null;try{s=window.__slStatus||null}catch(e){}
  var elapsed=Math.floor((Date.now()-hotBadgeT0)/1000),parts=[];
- parts.push(_hotLang==='zh'?('自動走計時 '+elapsed+'s'+(idleT>0.05?(' · 閒置自動走倒數 '+Math.max(0,Math.ceil(1.2-idleT))+'s'):' · 閒置1秒後自動走'))
-  :_hotLang==='ja'?('自動歩行 '+elapsed+'s · 1秒放置で自動歩行')
-  :('Auto-walk '+elapsed+'s · idle 1s then strolls'));
+ parts.push(_hotLang==='zh'?('自動走 '+elapsed+'s'+(idleT>0.05?(' · 倒數 '+Math.max(0,Math.ceil(1.2-idleT))+'s'):''))
+  :_hotLang==='ja'?('自動歩行 '+elapsed+'s')
+  :('Auto-walk '+elapsed+'s')); // wander10 short
  var live=s?(s.live||s):null,ls=live?(live.liveState||live.state):null;
  if(s&&(typeof s.hotChecks==='number'||ls)){
   var next=(typeof s.nextHotCheckSec==='number')?Math.max(0,Math.ceil(s.nextHotCheckSec))
    :(s.nextHotCheckAt?Math.max(0,Math.ceil((s.nextHotCheckAt-Date.now())/1000)):null);
-  if(typeof s.hotChecks==='number')parts.push((_hotLang==='zh'?'熱檢查 ':_hotLang==='ja'?'熱チェック ':'Hot checks ')+s.hotChecks+(_hotLang==='zh'?'次':'')+(next!=null?((_hotLang==='zh'?' · 下次檢查 ':_hotLang==='ja'?' · 次回 ':' · next check ')+next+'s'):''));
-  if(ls)parts.push((_hotLang==='zh'?'Lumia連線 ':_hotLang==='ja'?'Lumia接続 ':'Lumia link ')+ls+(typeof live.watcherAck==='number'?((_hotLang==='zh'?' · 已收 ':' · received ')+live.watcherAck):''));
- }else parts.push(_hotLang==='zh'?'熱檢查次數/下次秒數/Lumia連線：等待狀態注入…'
-  :_hotLang==='ja'?'熱チェック回数/次回秒数/Lumia接続：状態待ち…'
-  :'Hot-check count/next/Lumia link: waiting for status…');
- var remind=s // wander9: 192 auto-checks anywhere, no RD tap needed
-  ?((ls==='live')
-   ?(_hotLang==='zh'?'熱更新會自己檢查 · Lumia連線中':_hotLang==='ja'?'熱更新は自動チェック · Lumia接続中':'Hot update auto-checks itself · Lumia live')
-   :(_hotLang==='zh'?'熱更新會自己檢查 · 記得回RD點「即時給 Lumia 看」':_hotLang==='ja'?'熱更新は自動チェック · RDで「Lumiaにライブ」を忘れずに':'Hot update auto-checks itself · in RD tap Live for Lumia'))
-  :(_hotLang==='zh'?'記得回RD點「即時給 Lumia 看」＋「檢查熱更新」':_hotLang==='ja'?'RDで「Lumiaにライブ」＋「熱更新チェック」を忘れずに':'Reminder: in RD tap Live for Lumia + Check hot update');
- var head=_hotLang==='zh'?'● 熱更新 wander9 · 自動走巡覽 ON'
-  :_hotLang==='ja'?'● 熱更新 wander9 · 自動歩行ツアー ON'
-  :'● Hot update wander9 · Auto-walk tour ON';
- return head+'\n'+parts.join(' · ')+'\n'+remind;
+  if(typeof s.hotChecks==='number')parts.push((_hotLang==='zh'?'熱檢':_hotLang==='ja'?'熱チェック':'Hot ')+s.hotChecks+(next!=null?((_hotLang==='zh'?' · 下次':_hotLang==='ja'?' · 次回':' · next ')+next+'s'):''));
+  if(ls)parts.push('Lumia '+ls+(typeof live.watcherAck==='number'?((_hotLang==='zh'?' · 已收':_hotLang==='ja'?' · 受信':' · recv ')+live.watcherAck):''));
+ }else parts.push(_hotLang==='zh'?'等待狀態注入…':_hotLang==='ja'?'状態待ち…':'Waiting for status…');
+ var remind=s // wander10 merged line2
+  ?((ls==='live')?(_hotLang==='zh'?'自動檢查':_hotLang==='ja'?'自動チェック':'auto-check')
+   :(_hotLang==='zh'?'自動檢查 · 回RD開即時':_hotLang==='ja'?'自動チェック · RDでライブ':'auto-check · RD Live'))
+  :(_hotLang==='zh'?'回RD點即時＋檢查熱更新':_hotLang==='ja'?'RDでライブ＋熱更新チェック':'RD: Live + Check hot update');
+ var head=_hotLang==='zh'?'● wander10 · 巡覽 ON'
+  :_hotLang==='ja'?'● wander10 · ツアー ON'
+  :'● wander10 · Auto-walk tour ON';
+ return head+' · '+parts[0]+'\n'+parts.slice(1).concat(remind).join(' · '); // wander10 max 2 lines
 }
 function ensureHotBadge(){ // 192: status badge, top-centre, never blocks heroes/taps
   try{
@@ -707,18 +704,18 @@ function ensureHotBadge(){ // 192: status badge, top-centre, never blocks heroes
     if(!hotBadgeEl){
       hotBadgeEl=document.createElement('div');
       hotBadgeEl.id='sl-hot-badge';
-      hotBadgeEl.style.cssText='position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);left:50%;transform:translateX(-50%);'+
-        'padding:5px 12px;border-radius:18px;background:rgba(4,47,46,.88);color:#eafff8;display:block;visibility:visible;opacity:1;'+
-        'font:800 12.5px/1.35 sans-serif;border:1.5px solid #2dd4bf;white-space:pre-line;text-align:center;'+
-        'pointer-events:none;z-index:2147483000;max-width:min(92vw,560px);'+
+      hotBadgeEl.style.cssText='position:fixed;top:calc(env(safe-area-inset-top,0px) + 6px);left:50%;transform:translateX(-50%);'+
+        'padding:3px 10px;border-radius:14px;background:rgba(4,47,46,.82);color:#eafff8;display:block;visibility:visible;opacity:1;'+
+        'font:800 11.5px/1.25 sans-serif;border:1.5px solid #2dd4bf;white-space:pre;overflow:hidden;text-overflow:ellipsis;text-align:center;'+
+        'pointer-events:none;z-index:2147483000;max-width:min(88vw,430px);'+ // wander10 compact
         'box-shadow:0 2px 10px rgba(0,0,0,.35)'; // wander9 badge always on top
       document.body.appendChild(hotBadgeEl);_hotBadgeLast=0;
     }
     if(hotBadgeEl.parentNode!==document.body)document.body.appendChild(hotBadgeEl); // wander9 stay last/top
     var _land=window.innerWidth>window.innerHeight; // wander9 compact in landscape
-    hotBadgeEl.style.fontSize=_land?'11px':'12.5px';
-    hotBadgeEl.style.padding=_land?'3px 9px':'5px 12px';
-    hotBadgeEl.style.maxWidth=_land?'min(96vw,720px)':'min(92vw,560px)';
+    hotBadgeEl.style.fontSize=_land?'10.5px':'11.5px'; // wander10
+    hotBadgeEl.style.padding=_land?'2px 8px':'3px 10px';
+    hotBadgeEl.style.maxWidth=_land?'min(72vw,560px)':'min(88vw,430px)';
     hotBadgeEl.style.display='block';hotBadgeEl.style.visibility='visible';hotBadgeEl.style.opacity='1';
     var nowMs=Date.now();
     if(nowMs-_hotBadgeLast>=240){_hotBadgeLast=nowMs;
