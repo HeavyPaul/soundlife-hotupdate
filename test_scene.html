@@ -357,10 +357,10 @@ var floorOff=0,dir='front',face=0,faceTarget=null,turnVel=0,x=.5,y=.76,phase=0,m
 // reference stays exact when a pose/gait is chosen -- idle life
 // eases out the moment Paul picks front/side/back/walk/run).
 var testSel='yuna'; // 2.9.152 independent heroes: joystick/gait drive ONLY selected (tap hero to switch), companion wanders own anchor
-var tState={yuna:{ax:.275,ay:.76,ox:0,oy:0,tx:0,ty:0,wait:1.6,dir:'front',phase:.9,sx:0,sy:0,sr:0,off:-.225,seed:.9},
- solar:{ax:.725,ay:.76,ox:0,oy:0,tx:0,ty:0,wait:3.1,dir:'front',phase:3.4,sx:0,sy:0,sr:0,off:.225,seed:3.4},
- yuna1:{ax:.275,ay:.76,ox:0,oy:0,tx:0,ty:0,wait:2.2,dir:'front',phase:1.6,sx:0,sy:0,sr:0,off:-.225,seed:1.6},
- solar1:{ax:.725,ay:.76,ox:0,oy:0,tx:0,ty:0,wait:4.0,dir:'front',phase:4.5,sx:0,sy:0,sr:0,off:.225,seed:4.5}};
+var tState={yuna:{ax:.275,ay:.76,ox:0,oy:0,tx:0,ty:0,wait:.3,dir:'front',phase:.9,sx:0,sy:0,sr:0,off:-.225,seed:.9},
+ solar:{ax:.725,ay:.76,ox:0,oy:0,tx:0,ty:0,wait:.6,dir:'front',phase:3.4,sx:0,sy:0,sr:0,off:.225,seed:3.4},
+ yuna1:{ax:.275,ay:.76,ox:0,oy:0,tx:0,ty:0,wait:.4,dir:'front',phase:1.6,sx:0,sy:0,sr:0,off:-.225,seed:1.6},
+ solar1:{ax:.725,ay:.76,ox:0,oy:0,tx:0,ty:0,wait:.8,dir:'front',phase:4.5,sx:0,sy:0,sr:0,off:.225,seed:4.5}};
 function slotOf(w){return w.replace('1','')}
 var idleLife={yuna:{ox:0,oy:0,tx:0,ty:0,wait:2.4,seed:0.9,ph:0},
  solar:{ox:0,oy:0,tx:0,ty:0,wait:4.8,seed:3.4,ph:1.9},
@@ -415,13 +415,13 @@ function resetAll(){
  for(var pw in shownPet)shownPet[pw]=true;
   petState.luna.x=.13;petState.luna.y=.76;petState.echo.x=.87;petState.echo.y=.76;
  for(var iw in idleLife){idleLife[iw].ox=0;idleLife[iw].oy=0;idleLife[iw].tx=0;idleLife[iw].ty=0;}
- ['luna','echo'].forEach(function(w){var ps=petState[w];ps.face=0;ps.dir='front';ps.idle=0;ps.happy=0;ps.wait=0;ps.wx=ps.x;ps.wy=ps.y});
+ ['luna','echo'].forEach(function(w){var ps=petState[w];ps.face=0;ps.dir='front';ps.idle=0;ps.happy=0;ps.wait=0;ps.wx=ps.x+(w=='luna'?.10:-.10);ps.wy=ps.y+.03});
  document.querySelectorAll('#panel button').forEach(function(b){b.className=''});
  ['yuna','solar','luna','echo'].forEach(function(w){document.getElementById('b-'+w).className='on'});
  document.getElementById('b-starry').textContent=LBL.starryOff;
  document.getElementById('b-petfree').textContent=LBL.petFreeOff;
  testSel='yuna';
- for(var tw in tState){var ts=tState[tw];ts.ax=(tw.indexOf('yuna')===0?.275:.725);ts.ay=.76;ts.ox=0;ts.oy=0;ts.tx=0;ts.ty=0;ts.dir='front'}
+ for(var tw in tState){var ts=tState[tw];ts.ax=(tw.indexOf('yuna')===0?.275:.725);ts.ay=.76;ts.ox=0;ts.oy=0;ts.tx=(tw.indexOf('yuna')===0?.09:-.09);ts.ty=.03;ts.wait=.3;ts.dir='front';ts.intent='stroll'}
  rs();
 }
 function faceTo(deg){faceTarget=deg; // turn like a person, never instant-swap
@@ -898,7 +898,7 @@ function drawLabels(labels){
  sorted.forEach(function(lb){
   var level=(Math.abs(lb.x-lastX)<92)?(lastLevel?0:1):0; // room-hotfix labels stagger wider
   lastX=lb.x;lastLevel=level;
-  var fs=lb.pet?14:15; // room2 labels bigger
+  var fs=lb.pet?15:16; // wander1 labels solid bigger
   ctx.font='bold '+fs+'px sans-serif';
   var tw=ctx.measureText(lb.t).width;
   if(lb.sub){ctx.font='bold 11px sans-serif';
@@ -907,12 +907,12 @@ function drawLabels(labels){
   var pw=tw+18,ph=lb.sub?fs+11+14:fs+9;
   var cx=Math.max(pw/2+4,Math.min(W-pw/2-4,lb.x));
   var cy=lb.y+(lb.sub?7:0)+level*25;
-  ctx.fillStyle='rgba(4,47,46,.92)'; // room2 solid teal pill, white text readable on beige
+  ctx.fillStyle='#042f2e'; // wander1 fully solid teal pill
   ctx.beginPath();
   if(ctx.roundRect)ctx.roundRect(cx-pw/2,cy-ph/2,pw,ph,ph/2);
   else ctx.rect(cx-pw/2,cy-ph/2,pw,ph);
   ctx.fill();
-  ctx.fillStyle='#eafff8';
+  ctx.fillStyle='#ffffff';
   ctx.fillText(lb.t,cx,lb.sub?cy-8:cy+1);
   if(lb.sub){ctx.font='bold 11px sans-serif';
    ctx.fillStyle='rgba(234,255,248,.85)';ctx.fillText(lb.sub,cx,cy+10)}
@@ -1072,13 +1072,13 @@ function heroItem(who,idx,now,dt,heroBase,step2,widthK,jog,labelList){
   var cdx=st.tx-st.ox,cdy=st.ty-st.oy;
   if(st.wait>0)st.wait-=dt;
   else if(Math.hypot(cdx,cdy)<.006){ // 2.9.189 intention rest/look/stroll/approach, never into selected
-   var _intent=['stroll','rest','look','stroll','approach'][Math.floor(rnd()*5)%5];st.intent=_intent;
-   if(_intent==='rest'){st.wait=4+rnd()*4;st.dir='front';st.tx=st.ox;st.ty=st.oy}
-   else if(_intent==='look'){st.wait=2.5+rnd()*2.5;st.dir=rnd()<.5?'left':'right';st.tx=st.ox;st.ty=st.oy}
-   else if(_intent==='approach'){st.wait=1.2+rnd()*1.6;st.tx=(st.ax<.5?1:-1)*.10;st.ty=(rnd()-.5)*.05}
-   else{st.wait=1.4+rnd()*2.6;st.tx=(rnd()-.5)*.30;st.ty=(rnd()-.5)*.10}
+   var _intent=['stroll','stroll','approach','stroll','look','stroll','approach','rest'][Math.floor(rnd()*8)%8];st.intent=_intent;
+   if(_intent==='rest'){st.wait=1.6+rnd()*1.6;st.dir='front';st.tx=st.ox;st.ty=st.oy}
+   else if(_intent==='look'){st.wait=1.2+rnd()*1.2;st.dir=rnd()<.5?'left':'right';st.tx=st.ox;st.ty=st.oy}
+   else if(_intent==='approach'){st.wait=0;st.tx=(st.ax<.5?1:-1)*.10;st.ty=(rnd()-.5)*.05}
+   else{st.wait=0;st.tx=(rnd()<.5?-1:1)*(.07+rnd()*.09);st.ty=(rnd()-.5)*.10}
    st.tx=Math.max(-.16,Math.min(.16,st.tx));st.ty=Math.max(-.06,Math.min(.08,st.ty))}
-  if(st.wait<=0){var ck=Math.min(1,dt*1.5);st.ox+=cdx*ck;st.oy+=cdy*ck;
+  if(st.wait<=0){cdx=st.tx-st.ox;cdy=st.ty-st.oy;var ck=Math.min(1,dt*2.4);st.ox+=cdx*ck;st.oy+=cdy*ck;
    cMoving=Math.hypot(cdx,cdy)>.010;
    if(cMoving){st.dir=Math.abs(cdy*1.6)>Math.abs(cdx)?(cdy<0?'back':'front'):(cdx<0?'left':'right');
     st.phase+=dt*5.2}}
