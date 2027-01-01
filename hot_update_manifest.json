@@ -1,6 +1,6 @@
 {
-  "version": "2.9.187-room1",
-  "minAppVersion": "2.9.187",
+  "version": "2.9.188-room2",
+  "minAppVersion": "2.9.188",
   "files": [
     {
       "name": "rd_home.json",
@@ -10,15 +10,15 @@
     },
     {
       "name": "test_scene.html",
-      "sha256": "26d08584a03d7e5c5f15507d2844311cb25f77e269955918613971e5d1e86c07",
-      "size": 534511,
-      "url": "https://raw.githubusercontent.com/HeavyPaul/soundlife-hotupdate/main/test_scene.html?v=room1"
+      "sha256": "f93bc46040499a74e920a1a29737af33bb68fe4374e38b679073cd9f7d75fbc1",
+      "size": 534609,
+      "url": "https://raw.githubusercontent.com/HeavyPaul/soundlife-hotupdate/main/test_scene.html?v=room2"
     },
     {
       "name": "heroes_room.js",
       "sha256": "a53d6a0dfdc90dfc33353d87ed9bff6be37d0d9e9b01ff4a616e6ff53e376e08",
       "size": 526388,
-      "url": "https://raw.githubusercontent.com/HeavyPaul/soundlife-hotupdate/main/heroes_room.js?v=room1"
+      "url": "https://raw.githubusercontent.com/HeavyPaul/soundlife-hotupdate/main/heroes_room.js?v=room2"
     }
   ]
 }

@@ -873,15 +873,15 @@ function shadowSprite(){
  var c=document.createElement('canvas');c.width=192;c.height=64;
  var g=c.getContext('2d');
  var gr=g.createRadialGradient(96,96,2,96,96,94);
- gr.addColorStop(0,'rgba(45,32,15,.42)');
- gr.addColorStop(.55,'rgba(45,32,15,.26)');
+ gr.addColorStop(0,'rgba(45,32,15,.20)'); // room2 soft shadow, not a grey button
+ gr.addColorStop(.55,'rgba(45,32,15,.10)');
  gr.addColorStop(1,'rgba(45,32,15,0)');
  g.setTransform(1,0,0,1/3,0,0);g.fillStyle=gr;
  g.beginPath();g.arc(96,96,94,0,7);g.fill();
  _shadowSprite=c;return c;
 }
 function drawShadow(px,py,rx,ry,bob){ // shadow centre py-2, touching feet
- var a=Math.max(.45,Math.min(1,1-bob*.022));
+ var a=Math.max(.35,Math.min(.8,1-bob*.022)); // room2 softer
  var shrink=1-Math.min(.25,bob*.010);
  ctx.save();ctx.globalAlpha=a;
  ctx.drawImage(shadowSprite(),px-rx*shrink,py-2-ry,rx*2*shrink,ry*2);
@@ -898,7 +898,7 @@ function drawLabels(labels){
  sorted.forEach(function(lb){
   var level=(Math.abs(lb.x-lastX)<92)?(lastLevel?0:1):0; // room-hotfix labels stagger wider
   lastX=lb.x;lastLevel=level;
-  var fs=lb.pet?13:14; // room-hotfix readable names
+  var fs=lb.pet?14:15; // room2 labels bigger
   ctx.font='bold '+fs+'px sans-serif';
   var tw=ctx.measureText(lb.t).width;
   if(lb.sub){ctx.font='bold 11px sans-serif';
@@ -907,7 +907,7 @@ function drawLabels(labels){
   var pw=tw+18,ph=lb.sub?fs+11+14:fs+9;
   var cx=Math.max(pw/2+4,Math.min(W-pw/2-4,lb.x));
   var cy=lb.y+(lb.sub?7:0)+level*25;
-  ctx.fillStyle='rgba(6,42,46,.66)'; // room-hotfix pill readable over bright floor
+  ctx.fillStyle='rgba(4,47,46,.92)'; // room2 solid teal pill, white text readable on beige
   ctx.beginPath();
   if(ctx.roundRect)ctx.roundRect(cx-pw/2,cy-ph/2,pw,ph,ph/2);
   else ctx.rect(cx-pw/2,cy-ph/2,pw,ph);
@@ -947,7 +947,7 @@ function applySeparation(centers){
   centers.forEach(function(c){
    var p=ellipsePush(ps.x-c.cx,ps.y-c.cy,.155,.05) // room-hotfix pets clear of hero bodies;
    if(p){ps.x+=p.x;ps.y+=p.y}});
-  ps.x=Math.max(.15,Math.min(.85,ps.x)); // room-hotfix pets never clipped at edges
+  ps.x=Math.max(.24,Math.min(.76,ps.x)); // room2 pet sprite half-width inside screen
   ps.y=Math.max(.64,Math.min(.82,ps.y));});
 }
 function petItem(who,now,dt,labelList,centers){
@@ -964,7 +964,7 @@ function petItem(who,now,dt,labelList,centers){
     ps.wait=.7+rnd()*1.8; // 2.9.152 pets not anchored
     // 2.9.164 wander target rejects hero ellipses (no walking into legs)
     for(var tr=0;tr<5;tr++){
-     ps.wx=petFree?(.08+rnd()*.84):Math.max(.07,Math.min(.93,(who=='luna'?.15:.85)+(rnd()-.5)*.30));
+     ps.wx=petFree?(.24+rnd()*.52):Math.max(.24,Math.min(.76,(who=='luna'?.30:.70)+(rnd()-.5)*.24)); // room2 wander inside
      ps.wy=.64+rnd()*.16; // feet below horizon .62
      var clash=false;
      (centers||[]).forEach(function(c){
@@ -974,7 +974,7 @@ function petItem(who,now,dt,labelList,centers){
    }
   }
  }
- ps.x=Math.max(.10,Math.min(.90,ps.x));ps.y=Math.max(.64,Math.min(.82,ps.y));
+ ps.x=Math.max(.24,Math.min(.76,ps.x));ps.y=Math.max(.64,Math.min(.82,ps.y)); // room2 clamp
  var dx=tx-ps.x,dy=(ty-ps.y)*1.6,dist=Math.hypot(dx,dy);
  var speed=0;
  if(dist>.008){
