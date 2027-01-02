@@ -263,6 +263,35 @@ function resolveCollide(st,prevX,prevZ,r){
 function safeWalkTarget(x,z){var t=clampWalk(x,z);
   if(insideCollider(t.x,t.z,0.30)){var s={x:t.x,z:t.z};pushOut(s,0.32);t=clampWalk(s.x,s.z);}
   return t;} // 2.9.172 tap inside furniture targets its edge
+// wander18 real-world step: straight lines into the sofa read as
+// stuck behind furniture (Paul 2027-01-01 22:18 Yuna could not
+// get past the sofa). If the segment to the target crosses a
+// furniture AABB, steer via the nearer front or back corner
+// first, then continue to the real target next frames.
+function segHitsBox(x0,z0,x1,z1,c,pad){
+  var steps=14;
+  for(var i=1;i<steps;i++){var t=i/steps;
+    var x=x0+(x1-x0)*t,z=z0+(z1-z0)*t;
+    if(x>c.minX-pad&&x<c.maxX+pad&&z>c.minZ-pad&&z<c.maxZ+pad)return true;}
+  return false;}
+function steerAround(st,tx,tz,r){
+  var cs=window.__slColliders;
+  if(!cs)return {x:tx,z:tz};
+  for(var i=0;i<cs.length;i++){var c=cs[i];
+    if(!segHitsBox(st.x,st.z,tx,tz,c,r))continue;
+    var pad=r+0.10;
+    var corners=[
+      {x:c.minX-pad,z:c.maxZ+pad},{x:c.maxX+pad,z:c.maxZ+pad},
+      {x:c.minX-pad,z:c.minZ-pad},{x:c.maxX+pad,z:c.minZ-pad}];
+    var best=null,bestCost=1e9;
+    for(var j=0;j<corners.length;j++){var w=clampWalk(corners[j].x,corners[j].z);
+      if(insideCollider(w.x,w.z,r*0.8))continue;
+      if(segHitsBox(st.x,st.z,w.x,w.z,c,r*0.7))continue;
+      var cost=Math.hypot(w.x-st.x,w.z-st.z)+Math.hypot(tx-w.x,tz-w.z);
+      if(w.z>st.z)cost-=0.15;
+      if(cost<bestCost){bestCost=cost;best=w;}}
+    if(best&&Math.hypot(best.x-st.x,best.z-st.z)>0.12)return best;}
+  return {x:tx,z:tz};}
 var heroState={yuna:heroHomeState('yuna',0.9),solar:heroHomeState('solar',3.4)};
 var ownPos=heroState[control]; // alias: controlled hero's OWN state only
 function dampK(k,dt){return 1-Math.exp(-k*dt);} // frame-rate independent smoothing (Test World parity)
@@ -341,8 +370,8 @@ function separateFamily(dt){
   var kx=1/Math.max(0.80,dispK||dispTarget()); // 2.9.171 dispK near 1
   for(var i=0;i<mem.length;i++)for(var j=i+1;j<mem.length;j++){
     var A=mem[i],B=mem[j];if(!A.w&&!B.w)continue;
-    var rx=(A.pet&&B.pet?0.32:(A.pet||B.pet?0.50:0.58))*kx; // wander17 pets clear of hero feet
-    var rz=A.pet&&B.pet?0.13:(A.pet||B.pet?0.18:0.20); // wander17
+    var rx=(A.pet&&B.pet?0.32:(A.pet||B.pet?0.50:0.58))*kx; // wander18 pets clear of hero feet
+    var rz=A.pet&&B.pet?0.13:(A.pet||B.pet?0.18:0.20); // wander18
     var dx=B.st.x-A.st.x,dz=B.st.z-A.st.z;
     var q=(dx*dx)/(rx*rx)+(dz*dz)/(rz*rz);
     if(q>=1)continue;
@@ -602,10 +631,15 @@ function place(H,x,z,bob,breath,flip,widthK,lean,roll){
   H.glow.scale.set(pulse,pulse*0.62,1);
   H.glow.material.opacity=isSel?0.72:0; // 2.9.171
   // Contact shadow: ellipse under feet, shrinks/fades as bob lifts.
-  H.shadow.position.set(x,0.026,z+0.02);
-  var shK=1-Math.min(0.30,bob*3.2);
-  H.shadow.scale.set(1.35*shK,0.62*shK,1); // 2.9.171 scale x1.35
-  H.shadow.material.opacity=(isSel?0.42:0.34)*(1-Math.min(0.35,bob*3)); // 2.9.171 .42/.34
+  // wander18 firmer contact shadow so feet read planted on the
+  // floor, plus depth order by z so whoever stands in front
+  // draws in front, behind furniture stays occluded.
+  H.shadow.position.set(x,0.026,z+0.03);
+  var shK=1-Math.min(0.22,bob*2.6);
+  H.shadow.scale.set(1.45*shK,0.66*shK,1);
+  H.shadow.material.opacity=(isSel?0.46:0.38)*(1-Math.min(0.28,bob*2.4));
+  H.mesh.renderOrder=2+Math.max(0,Math.min(0.4,(z+3.0)*0.05));
+  H.shadow.renderOrder=1+Math.max(0,Math.min(0.4,(z+3.0)*0.05));
   // Reflection below the floor line, faint, follows feet exactly.
   if(H.refl){
     H.refl.position.set(x,-H.h*0.11+bob*0.25,z+0.015); // 2.9.149 shorter reflection
@@ -667,7 +701,7 @@ var reactUntil={luna:0,echo:0},reactIdx={luna:0,echo:0,hero:0};
 var waveUntil=0,waveWho='',reactLines=null;
 // 230 Lumia companion: Yuna follows Solar gently when ON.
 // 231 direct: follow|stop|wave|sit|come|left|right|forward|back|to_bed|to_window|to_sofa|to_door|dance
-var compOn=false,compWaveUntil=0,compSit=false,compMode='',compDanceUntil=0,compSide=0; // wander17 side hysteresis
+var compOn=false,compWaveUntil=0,compSit=false,compMode='',compDanceUntil=0,compSide=0; // wander18 side hysteresis
 try{window.__slCompanionSet=function(cmd){
   var cs=heroState.yuna,sol=heroState.solar,t=null;
   compSit=false;
@@ -717,9 +751,9 @@ function _hotStatusText(){ // 192 Paul 18:54: update count / next
   ?((ls==='live')?(_hotLang==='zh'?'自動檢查':_hotLang==='ja'?'自動チェック':'auto-check')
    :(_hotLang==='zh'?'自動檢查 · 回RD開即時':_hotLang==='ja'?'自動チェック · RDでライブ':'auto-check · RD Live'))
   :(_hotLang==='zh'?'回RD點即時＋檢查熱更新':_hotLang==='ja'?'RDでライブ＋熱更新チェック':'RD: Live + Check hot update');
- var head='● wander17 · Tour'; // wander17 short badge, no pill overlap
+ var head='● wander18 · Tour'; // wander18 short badge, no pill overlap
  var _recv=(live&&typeof live.watcherAck==='number')?(' · recv '+live.watcherAck):'';
- return head+' · '+elapsed+'s'+_recv; // wander17 one short line both orientations
+ return head+' · '+elapsed+'s'+_recv; // wander18 one short line both orientations
 }
 function ensureHotBadge(){ // 192: status badge, top-centre, never blocks heroes/taps
   try{
@@ -737,12 +771,12 @@ function ensureHotBadge(){ // 192: status badge, top-centre, never blocks heroes
     if(hotBadgeEl.parentNode!==document.body)document.body.appendChild(hotBadgeEl); // wander9 stay last/top
     var _land=window.innerWidth>window.innerHeight; // wander9 compact in landscape
     hotBadgeEl.style.fontSize='10.5px'; // 196
-    hotBadgeEl.style.top='calc(env(safe-area-inset-top,0px) + '+(_land?54:64)+'px)'; // wander17 below Exit/Tasks/More pills, no overlap
+    hotBadgeEl.style.top='calc(env(safe-area-inset-top,0px) + '+(_land?54:64)+'px)'; // wander18 below Exit/Tasks/More pills, no overlap
     hotBadgeEl.style.zIndex='2147483000';
     hotBadgeEl.style.padding=_land?'2px 8px':'4px 10px';
     hotBadgeEl.style.lineHeight='1.35';
-    hotBadgeEl.style.maxWidth=_land?'min(58vw,460px)':'min(calc(100vw - 24px),430px)'; // wander17 narrower
-    hotBadgeEl.style.display='block';hotBadgeEl.style.visibility='visible';hotBadgeEl.style.opacity=_land?'0.82':'0.92'; // wander17 gentler in landscape
+    hotBadgeEl.style.maxWidth=_land?'min(58vw,460px)':'min(calc(100vw - 24px),430px)'; // wander18 narrower
+    hotBadgeEl.style.display='block';hotBadgeEl.style.visibility='visible';hotBadgeEl.style.opacity=_land?'0.82':'0.92'; // wander18 gentler in landscape
     var nowMs=Date.now();
     if(nowMs-_hotBadgeLast>=240){_hotBadgeLast=nowMs;
       var t=_hotStatusText();if(hotBadgeEl.textContent!==t)hotBadgeEl.textContent=t;}
@@ -859,9 +893,10 @@ function updateInner(now){
     // 2.9.142 walkTo: synthetic stick toward target; real joystick cancels.
     if((joy.x||joy.y)&&walkTarget)walkTarget=null;
     if(walkTarget&&!joy.x&&!joy.y){
-      var wdx=walkTarget.x-ownPos.x,wdz=walkTarget.z-ownPos.z,wd=Math.hypot(wdx,wdz);
+      var _wwp=steerAround(ownPos,walkTarget.x,walkTarget.z,0.24);
+      var wdx=_wwp.x-ownPos.x,wdz=_wwp.z-ownPos.z,wd=Math.hypot(walkTarget.x-ownPos.x,walkTarget.z-ownPos.z);
       if(wd<0.06){walkTarget=null;sjoy.x=0;sjoy.y=0;}
-      else{var wk=Math.min(walkTarget.idleStroll?0.42:1,0.35+wd*0.8);sjoy.x=(wdx/wd)*wk;sjoy.y=(wdz/wd)*wk;} // wander5 idle stroll stays a stroll, never a run
+      else{var wk=Math.min(walkTarget.idleStroll?0.42:1,0.35+wd*0.8);var _wd2=Math.hypot(wdx,wdz)||1;sjoy.x=(wdx/_wd2)*wk;sjoy.y=(wdz/_wd2)*wk;} // wander5 idle stroll stays a stroll, never a run
     }
     var lk=dampK((joy.x||joy.y||walkTarget)?12:18,dt); // 2.9.149 Test World stick smoothing
     sjoy.x+=(joy.x-sjoy.x)*lk;sjoy.y+=(joy.y-sjoy.y)*lk;
@@ -919,9 +954,9 @@ function updateInner(now){
       else idleT=0.9; // retry in 0.3s with a new hash bucket soon
     }
   }
-  var stepLen=run?0.50:(jog?0.42:0.32),step=Math.floor(dist/stepLen)%4;
+  var stepLen=run?0.56:(jog?0.46:0.36),step=Math.floor(dist/stepLen)%4; // wander18 longer stride, feet match ground
   var phase=(dist/stepLen)*Math.PI;
-  var bob=moving?Math.abs(Math.sin(phase))*(run?0.034:(jog?0.023:0.013)):0;
+  var bob=moving?Math.abs(Math.sin(phase))*(run?0.026:(jog?0.016:0.008)):0; // wander18 grounded, less float
   var t=now/1000,breath=moving?1:1+Math.sin(t*1.55)*0.006;
   var ox=Math.cos(faceSmooth),oz=-Math.sin(faceSmooth);
   // Portrait-safe spacing in the placement itself (the old wrapper
@@ -956,15 +991,17 @@ function updateInner(now){
       var compFollow=compOn&&cfg[0]==='yuna';
       if(compFollow){
         var _sol=heroState.solar;
-        if(!compSide||Math.abs(cs.x-_sol.x)>0.35)compSide=cs.x<=_sol.x?-1:1; // wander17 no side flip jitter
+        if(!compSide||Math.abs(cs.x-_sol.x)>0.35)compSide=cs.x<=_sol.x?-1:1; // wander18 no side flip jitter
         var _side=compSide;
         var _ft=safeWalkTarget(_sol.x+_side*0.85,_sol.z+0.28);
+        if(insideCollider(_ft.x,_ft.z,0.24))_ft=safeWalkTarget(_sol.x+_side*0.70,_sol.z+0.62);
+        if(insideCollider(_ft.x,_ft.z,0.24))_ft=safeWalkTarget(_sol.x-_side*0.85,_sol.z+0.35);
         cs.tx=_ft.x;cs.tz=_ft.z;cs.wait=0;cs.trip=true;
       }
       var cdx=cs.tx-cs.x,cdz=cs.tz-cs.z,cdist=Math.hypot(cdx,cdz);
       if(cs.wait>0){cs.wait-=dt;}
-      else if(cdist<(compFollow?0.20:0.055)){ // wander17 calmer arrival
-        if(compFollow){cs.wait=0.4;} // wander17
+      else if(cdist<(compFollow?0.20:0.055)){ // wander18 calmer arrival
+        if(compFollow){cs.wait=0.4;} // wander18
         else if(cfg[0]==='yuna'&&compMode){cs.wait=6;compMode='';}
         else if(cs.trip)arrivePause(cs,false);
         else{wanderTarget(cs,false);
@@ -975,17 +1012,19 @@ function updateInner(now){
         // Speed floor: pure dist-proportional speed spent seconds
         // creeping the last 20cm (read as not moving). Ease out,
         // but never below a visible stroll until arrival radius.
-        var cSpd=compFollow?Math.min(1.05,Math.max(0.34,cdist*2.2)):Math.min(cs.spd||0.68,Math.max(0.30,cdist*2.6)); // wander17 follow eased, can keep up
-        wantVx=cdx/cdist*cSpd;wantVz=cdz/cdist*cSpd;
+        var cSpd=compFollow?Math.min(1.05,Math.max(0.34,cdist*2.2)):Math.min(cs.spd||0.68,Math.max(0.30,cdist*2.6)); // wander18 follow eased, can keep up
+        var cWp=steerAround(cs,cs.tx,cs.tz,0.24);
+        var cwx=cWp.x-cs.x,cwz=cWp.z-cs.z,cwd=Math.hypot(cwx,cwz)||1;
+        wantVx=cwx/cwd*cSpd;wantVz=cwz/cwd*cSpd;
       }
-      var ck=dampK(compFollow?2.6:3.2,dt); // wander17 smoother follow accel
+      var ck=dampK(compFollow?2.6:3.2,dt); // wander18 smoother follow accel
       cs.vx+=(wantVx-cs.vx)*ck;cs.vz+=(wantVz-cs.vz)*ck;
       if(Math.hypot(cs.vx,cs.vz)<0.004&&cs.wait>0){cs.vx=0;cs.vz=0;}
       var csPrevX=cs.x,csPrevZ=cs.z;
       cs.x+=cs.vx*dt;cs.z+=cs.vz*dt;
       resolveCollide(cs,csPrevX,csPrevZ,0.24); // 2.9.171 companion same slide
       var cSpeed=Math.hypot(cs.vx,cs.vz);
-      cs.phase+=cSpeed*dt/0.32*Math.PI;
+      cs.phase+=cSpeed*dt/0.38*Math.PI; // wander18 companion cadence matches ground
       if(cSpeed>0.035){
         var cWant=Math.atan2(cs.vx,cs.vz);
         cs.faceSmooth=wrapPi(cs.faceSmooth+wrapPi(cWant-cs.faceSmooth)*dampK(4.5,dt));
@@ -1005,7 +1044,7 @@ function updateInner(now){
       var compDance=cfg[0]==='yuna'&&compDanceUntil>now&&!cMoving;
       var compSitNow=cfg[0]==='yuna'&&compSit&&!cMoving;
       setFrame(H,heroKey(cfg[0],compWave?'front':cDir,cMoving,false,Math.floor(cs.phase/Math.PI)%2));
-      place(H,cs.x,cs.z,(cMoving?Math.abs(Math.sin(cs.phase))*0.011:0)+(compDance?Math.abs(Math.sin(now/130))*0.045:(compWave?Math.abs(Math.sin(now/150))*0.025:0))-(compSitNow?0.045:0),
+      place(H,cs.x,cs.z,(cMoving?Math.abs(Math.sin(cs.phase))*0.007:0)+(compDance?Math.abs(Math.sin(now/130))*0.045:(compWave?Math.abs(Math.sin(now/150))*0.025:0))-(compSitNow?0.045:0),
         1+Math.sin(t*(1.25+cs.seed*0.06)+cs.seed)*0.005,1,0.97,0,
         Math.sin(t*0.62+cs.seed)*0.005);
       deform(H,cs.phase,cMoving?0.38:0,0,false,now,sel.bald?0:(cfg[0]==='yuna'?1:0.45));
@@ -1033,7 +1072,9 @@ function updateInner(now){
     var pwantVx=0,pwantVz=0;
     if(pp.wait<=0&&pdist>0.004){
       var pSpd=Math.min((pp.spd||0.68)+0.20,Math.max(0.42,pdist*2.8)); // wander4 faster pet trot, no creep tail
-      pwantVx=pdx/pdist*pSpd;pwantVz=pdz/pdist*pSpd;
+      var pWp=steerAround(pp,pp.tx,pp.tz,0.16);
+      var pwx=pWp.x-pp.x,pwz=pWp.z-pp.z,pwd=Math.hypot(pwx,pwz)||1;
+      pwantVx=pwx/pwd*pSpd;pwantVz=pwz/pwd*pSpd;
     }
     var pk=dampK(3.6,dt);
     pp.vx+=(pwantVx-pp.vx)*pk;pp.vz+=(pwantVz-pp.vz)*pk;
@@ -1042,7 +1083,7 @@ function updateInner(now){
     pp.x+=pp.vx*dt;pp.z+=pp.vz*dt;
     resolveCollide(pp,ppPrevX,ppPrevZ,0.16); // 2.9.171 pet wander same resolve
     var pSpeed=Math.hypot(pp.vx,pp.vz);
-    petPhase[name]+=pSpeed*dt*7.5; // wander4 trot cadence matches faster pets
+    petPhase[name]+=pSpeed*dt*6.4; // wander18 trot cadence matches ground speed
     if(pSpeed>0.035){ // face own stroll direction, damped turn
       var want2=Math.atan2(pp.vx,pp.vz);
       petFace[name]=wrapPi(petFace[name]+wrapPi(want2-petFace[name])*dampK(5.0,dt));
@@ -1056,7 +1097,7 @@ function updateInner(now){
     // Sit only during a long own pause (no sudden threshold frame).
     var key='PETS:'+name+'_'+(pMoving?H.dir:((pp.act==='sit'&&pp.wait>0.7)?'sit':H.dir));
     setFrame(H,key);
-    var trot=pMoving?Math.abs(Math.sin(petPhase[name]))*0.016:0;
+    var trot=pMoving?Math.abs(Math.sin(petPhase[name]))*0.011:0; // wander18 pets grounded
     var breathe2=1+Math.sin(t*1.7+pp.seed)*(key.indexOf('_sit')>0?0.008:0.005);
     place(H,pp.x,pp.z,trot+reactHop(name,now),breathe2,1,0.97,0,
       pMoving?Math.sin(petPhase[name])*0.014:Math.sin(t*0.9+pp.seed)*0.007); // 2.9.152 widthK was 0 (pets squashed/anchored)

@@ -1825,7 +1825,7 @@
     // pets stay put on screen living their own life, the controlled
     // hero moves across the room independently, off-centre.
     if (!camFocus) camFocus = new THREE.Vector3(0, 0, 0);
-    var followK = 1 - Math.exp(-1.6 * dt);
+    var followK = 1 - Math.exp(-1.9 * dt); // wander18 camera follow settles sooner, still gentle
     // 2.9.171 follow strong enough to bring bed/desk/sofa edges
     // (bounds x+-3.1/4.2) into frame, clamped so the family is
     // not dragged: fx0.28 clamp+-0.85, fz0.18 clamp+-0.45.
@@ -4042,18 +4042,18 @@
     renderer.shadowMap.autoUpdate = false;
     renderer.shadowMap.needsUpdate = true;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.17; // wander17 slightly warmer/brighter, Genshin-style soft grade
+    renderer.toneMappingExposure = 1.20; // wander18 warmer room grade, heroes read in the world
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     document.body.appendChild(renderer.domElement);
 
     scene = new THREE.Scene();
     scene.background = new THREE.Color(0x22344a); // 2.9.152 brighter edges, no black bars look
-    scene.fog = new THREE.FogExp2(0x1e3040, 0.0048) // wander17 clearer depth;
+    scene.fog = new THREE.FogExp2(0x1e3040, 0.0042); // wander18 clearer depth to window sea
 
     camera = new THREE.PerspectiveCamera(48, 1, 0.1, 60);
     clock = new THREE.Clock();
 
-    roomLights.hemi = new THREE.HemisphereLight(0xbfe8e2, 0x3a2e22, 1.12) // wander17; // 2.9.152 sides brighter // cool sky / warm ground
+    roomLights.hemi = new THREE.HemisphereLight(0xbfe8e2, 0x3a2e22, 1.16); // wander18 sides brighter, cool sky warm ground
     scene.add(roomLights.hemi);
     var sun = new THREE.DirectionalLight(0xffd9a0, 1.35); // warm golden key
     sun.position.set(-1.2, 6.2, -6.2);
