@@ -763,7 +763,7 @@ function _hotStatusText(){ // 192 Paul 18:54: update count / next
   ?((ls==='live')?(_hotLang==='zh'?'自動檢查':_hotLang==='ja'?'自動チェック':'auto-check')
    :(_hotLang==='zh'?'自動檢查 · 回RD開即時':_hotLang==='ja'?'自動チェック · RDでライブ':'auto-check · RD Live'))
   :(_hotLang==='zh'?'回RD點即時＋檢查熱更新':_hotLang==='ja'?'RDでライブ＋熱更新チェック':'RD: Live + Check hot update');
- var head='● wander20 · '+(_hotLang==='zh'?'腳步動':_hotLang==='ja'?'足踏み':'Steps'); // wander20 one-line badge
+ var head='● wander21 · '+(_hotLang==='zh'?'無限巡家':_hotLang==='ja'?'無限巡回':'Loop'); // wander21 one-line badge
  var _recv=(live&&typeof live.watcherAck==='number')?(' · recv '+live.watcherAck):'';
  return head+' · '+elapsed+'s'+_recv; // wander19 one short line both orientations
 }
@@ -966,7 +966,7 @@ function updateInner(now){
     var _life2=lifeSpotFor(ownPos,false);
     var _wt={x:_life2.x,z:_life2.z,idleStroll:true,spot:_life2.spot};
     if(Math.hypot(_wt.x-ownPos.x,_wt.z-ownPos.z)>0.35){walkTarget=_wt;idleT=0;}
-    else{updateInner._autoDwellUntil=now+_life2.spot.pause*1000;
+    else{updateInner._autoDwellUntil=now+Math.min(8000,_life2.spot.pause*1000);
       ownPos.spot=_life2.spot.id;ownPos.act=_life2.spot.act;
       ownPos.faceAbs=_life2.spot.face;idleT=0;}
   }

@@ -1,30 +1,30 @@
 {
- "version": "2.9.252-wander20",
+ "version": "2.9.252-wander21",
  "minAppVersion": "2.9.188",
  "files": [
   {
    "name": "rd_home.json",
    "sha256": "0361bf3063196935c548fac119d89a00a04460eac757785c796f15061ff51b0a",
    "size": 778,
-   "url": "https://raw.githubusercontent.com/HeavyPaul/soundlife-hotupdate/main/rd_home.json?v=wander20"
+   "url": "https://raw.githubusercontent.com/HeavyPaul/soundlife-hotupdate/main/rd_home.json?v=wander21"
   },
   {
    "name": "scene.html",
    "sha256": "ac19b177cb128ed915011c6920fc14c825399353a4160e8ec118d39e93a133ba",
    "size": 208414,
-   "url": "https://raw.githubusercontent.com/HeavyPaul/soundlife-hotupdate/main/scene.html?v=wander20"
+   "url": "https://raw.githubusercontent.com/HeavyPaul/soundlife-hotupdate/main/scene.html?v=wander21"
   },
   {
    "name": "test_scene.html",
-   "sha256": "110f9d90e827e0c2f251eaacc1b211cf1ec779123f63b330901e95485dd56618",
-   "size": 548877,
-   "url": "https://raw.githubusercontent.com/HeavyPaul/soundlife-hotupdate/main/test_scene.html?v=wander20"
+   "sha256": "2448156949375f6e31573d0b6e81a1fb66443d948cd2c321e754674dbc1a0ecc",
+   "size": 549646,
+   "url": "https://raw.githubusercontent.com/HeavyPaul/soundlife-hotupdate/main/test_scene.html?v=wander21"
   },
   {
    "name": "heroes_room.js",
-   "sha256": "e07fec9520d67c2a54272e1bd5f15493110101900a07d3dae2e4791aa3713c6d",
-   "size": 539872,
-   "url": "https://raw.githubusercontent.com/HeavyPaul/soundlife-hotupdate/main/heroes_room.js?v=wander20"
+   "sha256": "8177dbd9da184a72cfff5e581a5fd0f585f0ab3f24fbf888bcf7f4fa32543096",
+   "size": 539892,
+   "url": "https://raw.githubusercontent.com/HeavyPaul/soundlife-hotupdate/main/heroes_room.js?v=wander21"
   }
  ]
 }

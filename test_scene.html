@@ -447,7 +447,7 @@ document.getElementById('b-reset').onclick=function(){rdStop();resetAll();qTourS
 // RD 3D (Paul 2026-12-30, Module+Design): single-person exclusive
 // space. Pick Yuna/Solar/bald, tap ONE button, camera tour plays
 // every angle/action the team needs to judge; Paul just records.
-var rdWho='yuna',rdSoloMode=false,rdOn=false,rdAllQueue=null,rdAllMode=false,rdAllIdx=0,rdStep=-1,rdT0=0,rdZoomT=1,rdCamYT=0,rdYT=.76,rdLong=false,rdSlowTurn=false,rdGuide=true,rdLoops=0;
+var rdWho='yuna',rdSoloMode=false,rdOn=false,rdAllQueue=null,rdAllMode=false,rdAllIdx=0,rdStep=-1,rdT0=0,rdZoomT=1,rdCamYT=0,rdYT=.76,rdLong=false,rdSlowTurn=false,rdGuide=true,rdLoops=0,rdCycle=1;
 // 2.9.162 Paul: cover compare + checklist + FPS/jank + circle-a-problem
 // + rerun-only-the-bad-one, all inside the one-tap recorded flow
 // (~90MB target, 300s/90MB whichever first, never over 100MB).
@@ -588,12 +588,12 @@ function rdApply(i){var st=RD_STEPS[i];rdStep=i;rdT0=performance.now();
  rdCamYT=rdAnchorV!==null?rdAnchorCamY():st[4]*H;
  document.body.classList.toggle('rd-close',rdZoomT>1.6); // 2.9.164 HUD collapses in close-up
  document.getElementById('rdtxt').textContent=
-  'RD 3D · '+labels[rdWho]+(rdAllMode?' · '+(rdAllIdx+1)+'/4':'')+' · '+(i+1)+'/'+RD_STEPS.length+' '+LBL.rdSteps[i];
+  'RD 3D · '+labels[rdWho]+(rdAllMode?' · '+(rdAllIdx+1)+'/4':'')+(rdCycle>1?(LANG==='zh'?' · 第'+rdCycle+'圈':' · cycle '+rdCycle):'')+' · '+(i+1)+'/'+RD_STEPS.length+' '+LBL.rdSteps[i];
  rdEl('rdnow').textContent='RD: '+labels[rdWho]+' · '+LBL.rdSteps[i]+' · '+st[1]+'°';
  rdCheckRender();rdFadeReset(false);}
 function rdPost(m){try{RdBridge.postMessage(m)}catch(e){}} // 2.9.157 Dart: auto record/send (creator test rule)
 function rdAllStart(){if(qTour)qTourStop(false,'rd');['yuna','solar','yuna1','solar1'].forEach(queueHeroFrames); // 2.9.170 bald frames load from the start, ready by their turn
- rdAllQueue=['yuna','solar','yuna1','solar1'];rdAllMode=true;rdRerunMode=false;rdAllIdx=0;rdLong=false;rdResetFlow(); // 2.9.162 slower/clearer: pace 1.0 + 3s cover hold per hero + 6s summary, RD ~190s + 3D 40+40 = ~270s, ~90MB target (300s/90MB first)
+ rdCycle=1;rdAllQueue=['yuna','solar','yuna1','solar1'];rdAllMode=true;rdRerunMode=false;rdAllIdx=0;rdLong=false;rdResetFlow(); // 2.9.162 slower/clearer: pace 1.0 + 3s cover hold per hero + 6s summary, RD ~190s + 3D 40+40 = ~270s, ~90MB target (300s/90MB first)
  document.getElementById('rd-long').className='';
  rdPost('rd-all-start');document.getElementById('rdstop').textContent=LBL.rdStopAll;rdWho=rdAllQueue.shift();rdStart();}
 function rdStart(){if(qTour)qTourStop(false,'rd');rdLoops=0;rdLandMode=false;rdLandQueue=null;rdLandStep=-1;rdSolo(rdWho);rdOn=true;document.body.classList.add('rd-on');
@@ -763,10 +763,10 @@ function qTourTick(now){
 }
 document.getElementById('b-qtour').onclick=qTourStart;
 setInterval(function(){qTourWatchdog(performance.now())},1000); // wander9 watchdog even if draw loop stalls
-document.getElementById('b-rd').onclick=function(){rdAllQueue=null;rdAllMode=false;rdRerunMode=false;rdResetFlow();rdStart()};
+document.getElementById('b-rd').onclick=function(){rdCycle=1;rdAllQueue=null;rdAllMode=false;rdRerunMode=false;rdResetFlow();rdStart()};
 document.getElementById('b-rdall').onclick=rdAllStart; // 2.9.157 Paul one-tap all
 document.getElementById('b-rdrerun').onclick=rdRerunStart; // 2.9.162 only the bad one
-document.getElementById('rdstop').onclick=rdStop;
+document.getElementById('rdstop').onclick=function(){rdStop();qTourManualStop=false;qTourStoppedAt=performance.now()};
 function rdTick(now){if(!rdOn)return;
  if(rdLandMode){rdLandTick(now);return}
  if(rdHoldUntil){if(now<rdHoldUntil){document.getElementById('rdfill').style.width='0%';return}
@@ -789,8 +789,16 @@ function rdTick(now){if(!rdOn)return;
   else if(rdAllQueue&&rdAllQueue.length){rdHeroesDone.push(labels[rdWho]);rdAllIdx++;rdWho=rdAllQueue.shift();rdSolo(rdWho);rdHudShow();rdApply(0);
    rdHoldUntil=now+5000;rdFadeReset(true); // 2.9.173 cover hold 5s: segment 1 longer
    document.getElementById('rdtxt').textContent='RD 3D · '+labels[rdWho]+' · '+L2.coverHold;return}
-   else if(rdLong&&rdLoops<1){rdLoops++;rdApply(0);return}else{
-   rdHeroesDone.push(labels[rdWho]);rdFinish();}}}
+   else if(window.__rdOneTap){rdHeroesDone.push(labels[rdWho]);rdFinish()}
+   else{rdHeroesDone.push(labels[rdWho]);
+    var _ord=['yuna','solar','yuna1','solar1'];
+    var _nxt=_ord[(_ord.indexOf(rdWho)+1)%_ord.length];
+    if(rdAllMode){rdAllIdx=_ord.indexOf(_nxt);if(_nxt==='yuna')rdCycle++}
+    else rdCycle++;
+    rdWho=_nxt;rdSolo(rdWho);rdHudShow();rdApply(0);
+    rdHoldUntil=now+3000;rdFadeReset(true);
+    document.getElementById('rdtxt').textContent='RD 3D · '+labels[rdWho]+(LANG==='zh'?' · 第'+rdCycle+'圈 · 無限巡家':' · cycle '+rdCycle+' · looping');
+    return}}}
 
 // 2.9.171 landscape pass, started by Dart after 'rd-test-landscape'
 // (device rotated); ends by posting 'rd-land-done' on the same bridge.
@@ -822,7 +830,9 @@ function rdLandFinish(){rdLandMode=false;rdLandQueue=null;rdLandStep=-1;rdOn=fal
  document.body.classList.remove('rd-on');document.body.classList.remove('rd-close');
  document.getElementById('rdcap').style.display='none';
  document.getElementById('rdstop').style.display='none';rdHudHide();
- rdPost('rd-land-done')}
+ rdPost('rd-land-done');
+ if(!window.__rdOneTap){qTourManualStop='rd';rdCycle++;
+  setTimeout(function(){if(!rdOn&&!qTour)rdLandStart()},1500)}}
 function rdLandTick(now){var st=RD_LAND_STEPS[rdLandStep],dur=st[0]*rdLandScale,el=(now-rdLandT0)/1000;
  if(now-(rdLandTick._f||0)>120){rdLandTick._f=now;
   document.getElementById('rdfill').style.width=Math.min(100,el/dur*100)+'%'}
