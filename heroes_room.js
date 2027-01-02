@@ -724,11 +724,15 @@ var waveUntil=0,waveWho='',reactLines=null;
 var compOn=false,compWaveUntil=0,compSit=false,compMode='',compDanceUntil=0,compSide=0; // wander18 side hysteresis
 var compState='off',compCmdUntil=0,compListenUntil=0,compArrived=false,compJoy={x:0,y:0,until:0};
 function compHero(){return control==='yuna'?'solar':'yuna';} // wander23 Lumia controls the hero Paul is not controlling
-function compBeside(cs,sol){ // wander23 beside-Paul target, side hysteresis
-  if(!compSide||Math.abs(cs.x-sol.x)>0.35)compSide=cs.x<=sol.x?-1:1;
-  var t=safeWalkTarget(sol.x+compSide*0.78,sol.z+0.30);
-  if(insideCollider(t.x,t.z,0.24))t=safeWalkTarget(sol.x+compSide*0.66,sol.z+0.60);
-  if(insideCollider(t.x,t.z,0.24))t=safeWalkTarget(sol.x-compSide*0.78,sol.z+0.35);
+function compBeside(cs,sol,dist){ // wander24 beside-Paul target, stable side
+  // wander24: side is chosen once and kept (old |dx|>0.35 flip made
+  // the target jump across Paul -> crossing/jitter). Only a blocked
+  // side switches, and then the new side sticks.
+  var d=dist||0.78;
+  if(!compSide)compSide=cs.x<=sol.x?-1:1;
+  var t=safeWalkTarget(sol.x+compSide*d,sol.z+0.30);
+  if(insideCollider(t.x,t.z,0.24))t=safeWalkTarget(sol.x+compSide*(d-0.12),sol.z+0.60);
+  if(insideCollider(t.x,t.z,0.24)){compSide=-compSide;t=safeWalkTarget(sol.x+compSide*d,sol.z+0.35);}
   return t;}
 try{window.__slCompanionSet=function(cmd){
   var who=compHero(),cs=heroState[who],sol=heroState[control],t=null;
@@ -770,6 +774,7 @@ function compLabel(now){ // wander23 honest head label: Lumia controls this hero
       'padding:2px 10px;font:600 12px system-ui;white-space:nowrap';
       document.body.appendChild(compLabelEl);}
     var cs=heroState[compHero()],v=new THREE.Vector3(cs.x,1.95,cs.z).project(camera);
+    if(v.z>1){compLabelEl.style.display='none';return;} // wander24 behind camera: hide, never mirror
     compLabelEl.style.display='block';
     compLabelEl.style.left=((v.x*0.5+0.5)*window.innerWidth)+'px';
     compLabelEl.style.top=((-v.y*0.5+0.5)*window.innerHeight)+'px';
@@ -803,7 +808,7 @@ function _hotStatusText(){ // 192 Paul 18:54: update count / next
   ?((ls==='live')?(_hotLang==='zh'?'自動檢查':_hotLang==='ja'?'自動チェック':'auto-check')
    :(_hotLang==='zh'?'自動檢查 · 回RD開即時':_hotLang==='ja'?'自動チェック · RDでライブ':'auto-check · RD Live'))
   :(_hotLang==='zh'?'回RD點即時＋檢查熱更新':_hotLang==='ja'?'RDでライブ＋熱更新チェック':'RD: Live + Check hot update');
- var head='● wander23 · '+(_hotLang==='zh'?'Lumia陪我':_hotLang==='ja'?'Lumia一緒':'Lumia with you'); // wander21 one-line badge
+ var head='● wander24 · '+(compOn?(_hotLang==='zh'?'Lumia陪你中':_hotLang==='ja'?'Lumia一緒':'Lumia with you'):(_hotLang==='zh'?'Lumia陪我':_hotLang==='ja'?'Lumia一緒':'Lumia with you')); // wander24 badge shows companion state honestly
  var _recv=(live&&typeof live.watcherAck==='number')?(' · recv '+live.watcherAck):'';
  return head+' · '+elapsed+'s'+_recv; // wander19 one short line both orientations
 }
@@ -1054,16 +1059,23 @@ function updateInner(now){
         if(compState==='listen'&&now>compListenUntil)compState='follow';
         if(compState==='command'&&compJoy.until&&now>compJoy.until&&Math.hypot(cs.tx-cs.x,cs.tz-cs.z)<0.14)compState='follow';
         if(compState==='come'||compState==='follow'||compState==='listen'){
-          var _ft=compBeside(cs,heroState[control]);
+          var _ft=compBeside(cs,heroState[control],compState==='listen'?0.62:0.78); // wander24 listen = closer
           cs.tx=_ft.x;cs.tz=_ft.z;cs.trip=true;
         }else if(compState==='stay'){cs.tx=cs.x;cs.tz=cs.z;}
+        else if(compState==='command'&&compJoy.until>now&&(compJoy.x||compJoy.y)){
+          // wander24 Lumia virtual joystick actually steers: target
+          // stays ahead of her while the stick is held (was: joy set
+          // no target, she walked to the stale one).
+          var _jt=safeWalkTarget(cs.x+compJoy.x*0.9,cs.z+compJoy.y*0.9);
+          cs.tx=_jt.x;cs.tz=_jt.z;cs.trip=true;
+        }
         // command: keep the joystick target set by __slCompanionSet
       }
       var cdx=cs.tx-cs.x,cdz=cs.tz-cs.z,cdist=Math.hypot(cdx,cdz);
       if(compFollow){
         // hysteresis: arrive <0.14 and stay; start again >0.30 or Paul moves
-        if(cdist<0.14){compArrived=true;if(compState==='come')compState='follow';}
-        else if(cdist>0.30||paulMoving)compArrived=false;
+        if(cdist<0.16){compArrived=true;if(compState==='come')compState='follow';}
+        else if(cdist>0.26||paulMoving)compArrived=false; // wander24 tighter restart, no lag gap
       }else if(cs.wait>0){cs.wait-=dt;}
       else if(cdist<0.055){
         if(cs.trip)arrivePause(cs,false);
@@ -1077,6 +1089,7 @@ function updateInner(now){
           if(compState==='come')cSpd=Math.min(2.6,Math.max(1.25,cdist*2.2)); // run to Paul at once
           else if(compState==='command')cSpd=Math.min(2.2,Math.max(0.85,cdist*2.6));
           else cSpd=Math.min(2.6,Math.max(0.55,paulSpeed+cdist*1.8)); // follow: match Paul + catch up
+          if(cdist<0.45)cSpd=Math.min(cSpd,Math.max(0.16,cdist*2.4)); // wander24 arrive easing, no orbit/jitter beside Paul
           var cWp=steerAround(cs,cs.tx,cs.tz,0.24);
           var cwx=cWp.x-cs.x,cwz=cWp.z-cs.z,cwd=Math.hypot(cwx,cwz)||1;
           wantVx=cwx/cwd*cSpd;wantVz=cwz/cwd*cSpd;
@@ -1252,6 +1265,7 @@ function switchControl(who,opt){
   prevState.tx=prevState.x;prevState.tz=prevState.z;
   prevState.wait=Math.max(prevState.wait,2.0);
   control=who;ownPos=nextState;
+  if(compOn){compState='come';compArrived=false;compSide=0;} // wander24 Paul switched hero: Lumia controls the other and runs back beside him, no idle wander
   ownFace=nextState.face;faceSmooth=nextState.faceSmooth;dist=nextState.dist;
   faceDir=nextState.dir||'front';
   ownSpeed=0;sjoy.x=0;sjoy.y=0;walkTarget=null;turnVel=0;
