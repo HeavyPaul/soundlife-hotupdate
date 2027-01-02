@@ -300,6 +300,32 @@ function dampK(k,dt){return 1-Math.exp(-k*dt);} // frame-rate independent smooth
 // as tied together. Each member now hashes their own seed+trip
 // counter: independent direction, radius and pause, every stroll.
 function hash01(seed,trip){var v=Math.sin(seed*12.9898+trip*78.233)*43758.5453;return v-Math.floor(v);}
+// wander19 protagonist auto-life: named living spots in Starlight
+// Home. Everyone tours window sea, rug with pets, bedside rest,
+// sofa, door waiting for Paul, desk lamp. Paths keep wander18
+// steerAround waypoint routing, so nobody cards into the sofa.
+// face is absolute heading (0 front, pi back toward the sea).
+var LIFE_SPOTS=[
+ {id:'window',x:-0.55,z:-2.10,face:Math.PI,act:'look',pause:5.5},
+ {id:'rug',x:-0.45,z:-0.05,face:0.25,act:'look',pause:4.5},
+ {id:'bed',x:-2.15,z:-1.20,face:0.65,act:'sit',pause:6.5},
+ {id:'sofa',x:2.35,z:0.35,face:-0.70,act:'sit',pause:6.0},
+ {id:'door',x:0.35,z:0.72,face:0,act:'look',pause:5.0},
+ {id:'desk',x:2.05,z:-1.85,face:2.55,act:'look',pause:5.0}];
+var PET_SPOTS=[1,0,2,3,1,4]; // rug, window, bed, sofa, rug, door
+function lifeSpotFor(st,isPet){
+  var off=Math.floor(Math.abs(st.seed||0)*2)%LIFE_SPOTS.length;
+  var idx=isPet?PET_SPOTS[((st.trips||0)+off)%PET_SPOTS.length]
+               :((st.trips||0)+off)%LIFE_SPOTS.length;
+  var sp=LIFE_SPOTS[idx];
+  var side=st.ax<0?-1:1;
+  var x=sp.x+(isPet?side*0.42:(st.seed>2?0.80:-0.15));
+  var t=safeWalkTarget(x,sp.z+(isPet?0.30:0));
+  // never claim a spot another hero already lives on
+  for(var n in heroState){var o=heroState[n];
+    if(o!==st&&Math.hypot(t.x-o.x,t.z-o.z)<0.75){
+      t=safeWalkTarget(t.x+(t.x<o.x?-0.85:0.85),t.z+0.30);}}
+  return {spot:sp,x:t.x,z:t.z};}
 function wanderTarget(st,isPet){ // own life zone, far from EVERYONE
   st.trips=(st.trips||0)+1;
   // Each member picks a spot inside their OWN half/zone, scored far
@@ -321,40 +347,26 @@ function wanderTarget(st,isPet){ // own life zone, far from EVERYONE
     score+=hash01(st.seed+21.4,st.trips+i)*0.12; // own taste, never same pick
     if(score>bestScore){bestScore=score;best={x:tx,z:tz};}
   }
-  // 2.9.189 Psychology+Module intention: companions choose WHY to
-  // move (approach/rest/window/loose-follow/stroll), not just where.
-  // Pets stay independent (stroll/rest/look only, never follow).
-  var intent=isPet?['stroll','rest','look','stroll'][Math.floor(hash01(st.seed+61.3,st.trips)*4)%4]
-    :['stroll','approach','window','rest','follow','stroll','look'][Math.floor(hash01(st.seed+61.3,st.trips)*7)%7];
-  st.intent=intent;
-  if(intent==='approach'){for(var an in heroState){var ao=heroState[an];if(ao!==st){best={x:ao.x+(st.x<ao.x?-0.85:0.85),z:ao.z+0.22};break;}}} // wander5 approach stops clear of the body
-  else if(intent==='window'){best={x:side*(0.55+hash01(st.seed+71.1,st.trips)*0.7),z:BOUNDS.zMin+0.55};}
-  else if(intent==='follow'){best={x:ownPos.x+side*0.95,z:ownPos.z+0.35};
-    if(Math.hypot(best.x-ownPos.x,best.z-ownPos.z)<0.75)best.x=ownPos.x+side*0.95; /* never block controlled hero */}
-  else if(intent==='rest'){best={x:st.x,z:st.z};}
-  best=safeWalkTarget(best.x,best.z);
+  // wander19: tour the named living spots in own offset order,
+  // dwell there facing the view or pets, then move on. Lumia
+  // companion follow still overrides Yuna in the update loop.
+  var _life=lifeSpotFor(st,isPet);
+  best={x:_life.x,z:_life.z};
+  st.spot=_life.spot.id;st.intent=_life.spot.id;
   st.tx=best.x;st.tz=best.z;
-  st.ax=best.x;st.az=best.z; // their new living spot (not home-return)
-  st.act=['stroll','look','pause','stroll','sit'][Math.floor(hash01(st.seed+31.7,st.trips)*5)%5];
-  // Held own facing, mostly toward the room/viewer: a full-circle
-  // random facing left companions/pets showing their back, still,
-  // for a whole pause (read as frozen). Pets turn wider than heroes.
-  st.lookFace=(hash01(st.seed+41.3,st.trips)*2-1)*(isPet?2.0:1.15);
-  st.spd=0.55+hash01(st.seed+51.9,st.trips)*0.30; // wander4 Paul: wander3 too slow, ~1.8x stroll pace
-  // Pause is spent BEFORE picking (arrival sets st.wait=st.pause);
-  // picking starts the stroll NOW. The old code set a fresh
-  // 2.2-7.4s wait here too, so every stroll was preceded by two
-  // pauses and pets/companion barely ever moved (Paul device).
-  st.pause=(st.intent==='rest'?(isPet?1.2:1.6)+hash01(st.seed+4.7,st.trips)*1.6
-    :isPet?0.4+hash01(st.seed+4.7,st.trips)*0.9
-                :0.4+hash01(st.seed+4.7,st.trips)*0.9); // wander9 shorter pauses, move sooner
+  st.ax=best.x;st.az=best.z;
+  st.act=_life.spot.act;
+  st.faceAbs=_life.spot.face;
+  st.lookFace=_life.spot.face;
+  st.spd=0.55+hash01(st.seed+51.9,st.trips)*0.30;
+  st.pause=_life.spot.pause*(0.75+hash01(st.seed+4.7,st.trips)*0.6);
   st.wait=0;st.trip=true;
 }
 function arrivePause(st,isPet){ // reached the spot: live there a while
   st.trip=false;st.tx=st.x;st.tz=st.z;st.ax=st.x;st.az=st.z;
   st.wait=st.pause!=null?st.pause:(isPet?1.6:2.6);
-  st.act=hash01(st.seed+31.7,(st.trips||0)+7)<0.35?'sit':'look';
-  st.lookFace=(hash01(st.seed+41.3,(st.trips||0)+7)*2-1)*(isPet?2.0:1.15);
+  if(!st.spot){st.act=hash01(st.seed+31.7,(st.trips||0)+7)<0.35?'sit':'look';
+    st.lookFace=(hash01(st.seed+41.3,(st.trips||0)+7)*2-1)*(isPet?2.0:1.15);} // wander19 dwell keeps spot act and facing
 }
 // 2.9.164 P0-4 separation force: per-frame ellipse repulsion so the
 // family never overlaps (Echo on legs). Pushes companion/pets only,
@@ -751,9 +763,9 @@ function _hotStatusText(){ // 192 Paul 18:54: update count / next
   ?((ls==='live')?(_hotLang==='zh'?'自動檢查':_hotLang==='ja'?'自動チェック':'auto-check')
    :(_hotLang==='zh'?'自動檢查 · 回RD開即時':_hotLang==='ja'?'自動チェック · RDでライブ':'auto-check · RD Live'))
   :(_hotLang==='zh'?'回RD點即時＋檢查熱更新':_hotLang==='ja'?'RDでライブ＋熱更新チェック':'RD: Live + Check hot update');
- var head='● wander18 · Tour'; // wander18 short badge, no pill overlap
+ var head='● wander19 · '+(_hotLang==='zh'?'主角自動':_hotLang==='ja'?'自動生活':'Auto-life'); // wander19 one-line badge
  var _recv=(live&&typeof live.watcherAck==='number')?(' · recv '+live.watcherAck):'';
- return head+' · '+elapsed+'s'+_recv; // wander18 one short line both orientations
+ return head+' · '+elapsed+'s'+_recv; // wander19 one short line both orientations
 }
 function ensureHotBadge(){ // 192: status badge, top-centre, never blocks heroes/taps
   try{
@@ -895,7 +907,10 @@ function updateInner(now){
     if(walkTarget&&!joy.x&&!joy.y){
       var _wwp=steerAround(ownPos,walkTarget.x,walkTarget.z,0.24);
       var wdx=_wwp.x-ownPos.x,wdz=_wwp.z-ownPos.z,wd=Math.hypot(walkTarget.x-ownPos.x,walkTarget.z-ownPos.z);
-      if(wd<0.06){walkTarget=null;sjoy.x=0;sjoy.y=0;}
+      if(wd<0.06){if(walkTarget.spot){updateInner._autoDwellUntil=now+walkTarget.spot.pause*1000;
+          ownPos.spot=walkTarget.spot.id;ownPos.act=walkTarget.spot.act;
+          ownPos.faceAbs=walkTarget.spot.face;}
+        walkTarget=null;sjoy.x=0;sjoy.y=0;} // wander19 arrive and live there
       else{var wk=Math.min(walkTarget.idleStroll?0.42:1,0.35+wd*0.8);var _wd2=Math.hypot(wdx,wdz)||1;sjoy.x=(wdx/_wd2)*wk;sjoy.y=(wdz/_wd2)*wk;} // wander5 idle stroll stays a stroll, never a run
     }
     var lk=dampK((joy.x||joy.y||walkTarget)?12:18,dt); // 2.9.149 Test World stick smoothing
@@ -942,18 +957,21 @@ function updateInner(now){
   // their own half via the existing walkTarget synthetic stick;
   // any joystick input cancels instantly (above), tap-switch keeps
   // working, separation still never pushes the controlled hero.
-  if(idleT>1.2&&!joy.x&&!joy.y&&!walkTarget&&!waveActive(now)){ // wander9 start moving sooner after entering 3D
-    var _side=ownPos.x<0?-1:1;
-    var _tx=_side*(0.45+hash01(ownPos.seed+7.7,Math.floor(now/5000))*1.5);
-    var _tz=-1.6+hash01(ownPos.seed+3.1,Math.floor(now/5000))*2.0;
-    var _wt=safeWalkTarget(_tx,_tz);
-    if(Math.hypot(_wt.x-ownPos.x,_wt.z-ownPos.z)>0.55){_wt.idleStroll=true;walkTarget=_wt;idleT=0;}
-    else{ // wander9 watchdog: target too close -> stroll the other way, never stop after one pass
-      var _wt2=safeWalkTarget(-_tx,_tz);
-      if(Math.hypot(_wt2.x-ownPos.x,_wt2.z-ownPos.z)>0.55){_wt2.idleStroll=true;walkTarget=_wt2;idleT=0;}
-      else idleT=0.9; // retry in 0.3s with a new hash bucket soon
-    }
+  // wander19 protagonist auto-life tour: controlled hero visits
+  // the living spots and dwells; any joystick input cancels the
+  // walkTarget above and Paul always wins over auto mode.
+  if(idleT>1.2&&!joy.x&&!joy.y&&!walkTarget&&!waveActive(now)
+     &&now>(updateInner._autoDwellUntil||0)){
+    ownPos.trips=(ownPos.trips||0)+1;
+    var _life2=lifeSpotFor(ownPos,false);
+    var _wt={x:_life2.x,z:_life2.z,idleStroll:true,spot:_life2.spot};
+    if(Math.hypot(_wt.x-ownPos.x,_wt.z-ownPos.z)>0.35){walkTarget=_wt;idleT=0;}
+    else{updateInner._autoDwellUntil=now+_life2.spot.pause*1000;
+      ownPos.spot=_life2.spot.id;ownPos.act=_life2.spot.act;
+      ownPos.faceAbs=_life2.spot.face;idleT=0;}
   }
+  if(!moving&&!walkTarget&&ownPos.faceAbs!=null&&now<(updateInner._autoDwellUntil||0)){
+    ownFace=ownPos.faceAbs;} // wander19 dwell facing the view
   var stepLen=run?0.56:(jog?0.46:0.36),step=Math.floor(dist/stepLen)%4; // wander18 longer stride, feet match ground
   var phase=(dist/stepLen)*Math.PI;
   var bob=moving?Math.abs(Math.sin(phase))*(run?0.026:(jog?0.016:0.008)):0; // wander18 grounded, less float
@@ -978,7 +996,7 @@ function updateInner(now){
     if(isCtl){
       var wv=!moving&&waveActive(now); // 2.9.118 tap wave: face viewer, gentle sway
       setFrame(H,heroKey(cfg[0],wv?'front':faceDir,moving,run,step));
-      place(H,gx,gz,(moving?bob:0)+(wv?Math.abs(Math.sin(now/160))*0.02:0),breath,1,widthK, /*2.9.115 tiny idle bob*/moving?(run?0.075:0.035):0,Math.sin(phase)*0.012*amp+turnLag*0.03+(moving?0:Math.sin(t*0.9)*0.006)+(wv?Math.sin(now/140)*0.06:0));
+      place(H,gx,gz,(moving?bob:0)+(wv?Math.abs(Math.sin(now/160))*0.02:0)-((!moving&&ownPos.act==='sit'&&now<(updateInner._autoDwellUntil||0))?0.045:0),breath,1,widthK, /*wander19 auto dwell sit*/moving?(run?0.075:0.035):0,Math.sin(phase)*0.012*amp+turnLag*0.03+(moving?0:Math.sin(t*0.9)*0.006)+(wv?Math.sin(now/140)*0.06:0));
       deform(H,phase,amp,turnLag,false,now,sel.bald?0:(cfg[0]==='yuna'?1:0.45));
     }else{ // 2.9.149 companion hero: lives at their OWN anchor.
       // No follow, no stroll-home trailing, no reposition on switch
@@ -1042,7 +1060,7 @@ function updateInner(now){
       var cMoving=cSpeed>0.045;
       var compWave=cfg[0]==='yuna'&&compWaveUntil>now&&!cMoving;
       var compDance=cfg[0]==='yuna'&&compDanceUntil>now&&!cMoving;
-      var compSitNow=cfg[0]==='yuna'&&compSit&&!cMoving;
+      var compSitNow=!cMoving&&((cfg[0]==='yuna'&&compSit)||(cs.act==='sit'&&cs.wait>0.7)); // wander19 bed and sofa dwell sit
       setFrame(H,heroKey(cfg[0],compWave?'front':cDir,cMoving,false,Math.floor(cs.phase/Math.PI)%2));
       place(H,cs.x,cs.z,(cMoving?Math.abs(Math.sin(cs.phase))*0.007:0)+(compDance?Math.abs(Math.sin(now/130))*0.045:(compWave?Math.abs(Math.sin(now/150))*0.025:0))-(compSitNow?0.045:0),
         1+Math.sin(t*(1.25+cs.seed*0.06)+cs.seed)*0.005,1,0.97,0,
@@ -1088,8 +1106,8 @@ function updateInner(now){
       var want2=Math.atan2(pp.vx,pp.vz);
       petFace[name]=wrapPi(petFace[name]+wrapPi(want2-petFace[name])*dampK(5.0,dt));
     }else{ // idle at home: face viewer, slow per-pet look-around
-      var look=(pp.lookFace!=null?pp.lookFace:0); // 2.9.157 held own facing, full circle over trips
-      petFace[name]=wrapPi(petFace[name]+wrapPi(camYaw+look-petFace[name])*dampK(1.4,dt));
+      var look=(pp.faceAbs!=null?pp.faceAbs:camYaw+(pp.lookFace||0)); // wander19 pets face the spot view
+      petFace[name]=wrapPi(petFace[name]+wrapPi(look-petFace[name])*dampK(1.4,dt));
     }
     var pRel=wrapPi(petFace[name]-camYaw);
     H.dir=sector(pRel,H.dir||'front',true); // 2.9.156 pets switch sector early: turning is visible
