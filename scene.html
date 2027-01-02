@@ -1664,7 +1664,7 @@
       if (pose !== 'sleep' && pose !== 'sit' && pose !== 'read' && pose !== 'gaze' && pose !== 'greet') {
         pose = heroSpeed > 1.85 ? 'run' : (heroSpeed > 0.12 ? 'walk' : 'idle');
       }
-      if (heroSpeed > 0.12) walkPhase = (walkPhase + heroSpeed * dt / (pose === 'run' ? 1.8 : 1.25)) % 1;
+      if (heroSpeed > 0.12) walkPhase = (walkPhase + heroSpeed * dt / (pose === 'run' ? 1.12 : 0.68) /* wander20 gait cycle matches heroes_room stepLen */) % 1;
       if (pose !== 'sleep' && pose !== 'sit' && pose !== 'read' && pose !== 'gaze') {
         if (dist2(heroPos, bedSpot) < 1.15) setHint(state.hints.sleep);
         else if (dist2(heroPos, sitSpot) < 1.2) setHint(state.hints.sit);
@@ -1722,7 +1722,7 @@
       heroPos.z = THREE.MathUtils.clamp(heroPos.z + heroVel.z * dt, -3.4, 3.6);
       if (!arrivePose) resolveCollisions(heroPos);
       // Gait phase from actual distance travelled: steps plant.
-      walkPhase = (walkPhase + heroSpeed * dt / (pose === 'run' ? 1.8 : 1.25)) % 1;
+      walkPhase = (walkPhase + heroSpeed * dt / (pose === 'run' ? 1.12 : 0.68) /* wander20 gait cycle matches heroes_room stepLen */) % 1;
       // Footfall at phase 0 / 0.5 (gaitFoot strikes): soft ring at
       // the planting foot, alternating sides; bob trough aligns here.
       if (Math.floor(walkPhase * 2) !== lastStep) {
