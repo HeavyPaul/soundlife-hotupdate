@@ -713,28 +713,68 @@ var reactUntil={luna:0,echo:0},reactIdx={luna:0,echo:0,hero:0};
 var waveUntil=0,waveWho='',reactLines=null;
 // 230 Lumia companion: Yuna follows Solar gently when ON.
 // 231 direct: follow|stop|wave|sit|come|left|right|forward|back|to_bed|to_window|to_sofa|to_door|dance
+// wander23/258 Lumia陪我專屬控制 (Paul 2027-01-02 07:25): three
+// states are separate -- (a) Paul joystick-controls his hero,
+// (b) unselected hero general idle life, (c) Lumia陪我 ON: Lumia
+// herself controls the OTHER hero (Yuna when Paul is Solar, Solar
+// when Paul picks Yuna) with her own virtual-joystick logic.
+// Tapping the button runs her to Paul's side at once; after that
+// she NEVER auto-walks/wanders: only follow/come/stay/listen and
+// her own joystick commands move her. Paul still = she stays.
 var compOn=false,compWaveUntil=0,compSit=false,compMode='',compDanceUntil=0,compSide=0; // wander18 side hysteresis
+var compState='off',compCmdUntil=0,compListenUntil=0,compArrived=false,compJoy={x:0,y:0,until:0};
+function compHero(){return control==='yuna'?'solar':'yuna';} // wander23 Lumia controls the hero Paul is not controlling
+function compBeside(cs,sol){ // wander23 beside-Paul target, side hysteresis
+  if(!compSide||Math.abs(cs.x-sol.x)>0.35)compSide=cs.x<=sol.x?-1:1;
+  var t=safeWalkTarget(sol.x+compSide*0.78,sol.z+0.30);
+  if(insideCollider(t.x,t.z,0.24))t=safeWalkTarget(sol.x+compSide*0.66,sol.z+0.60);
+  if(insideCollider(t.x,t.z,0.24))t=safeWalkTarget(sol.x-compSide*0.78,sol.z+0.35);
+  return t;}
 try{window.__slCompanionSet=function(cmd){
-  var cs=heroState.yuna,sol=heroState.solar,t=null;
+  var who=compHero(),cs=heroState[who],sol=heroState[control],t=null;
   compSit=false;
-  if(cmd==='follow'){compOn=true;compMode='follow';}
-  else if(cmd==='stop'){compOn=false;compMode='';t={x:cs.x,z:cs.z};}
+  if(cmd==='follow'||cmd==='come'){compOn=true;compMode='follow';compState='come';compArrived=false;cs.wait=0;cs.trip=true;t=compBeside(cs,sol);}
+  else if(cmd==='stop'){compOn=false;compMode='';compState='off';compArrived=false;t={x:cs.x,z:cs.z};cs.ax=cs.x;cs.az=cs.z;}
+  else if(cmd==='stay'){compOn=true;compMode='stay';compState='stay';t={x:cs.x,z:cs.z};}
+  else if(cmd==='listen'){if(compOn){compState='listen';compListenUntil=Date.now()+9000;compArrived=false;t=compBeside(cs,sol);}}
   else if(cmd==='wave'){compWaveUntil=Date.now()+2200;}
-  else if(cmd==='sit'){compSit=true;compOn=false;compMode='sit';t={x:cs.x,z:cs.z};}
+  else if(cmd==='sit'){compSit=true;compOn=true;compMode='sit';compState='stay';t={x:cs.x,z:cs.z};}
   else if(cmd==='dance'){compDanceUntil=Date.now()+3600;compWaveUntil=Date.now()+3600;}
-  else if(cmd==='come'){compOn=false;compMode='come';
-    t={x:sol.x+(cs.x<=sol.x?-0.85:0.85),z:sol.z+0.28};}
-  else if(cmd==='left'){compOn=false;compMode='move';t={x:cs.x-0.95,z:cs.z};}
-  else if(cmd==='right'){compOn=false;compMode='move';t={x:cs.x+0.95,z:cs.z};}
-  else if(cmd==='forward'){compOn=false;compMode='move';t={x:cs.x,z:cs.z+0.75};}
-  else if(cmd==='back'){compOn=false;compMode='move';t={x:cs.x,z:cs.z-0.75};}
-  else if(cmd==='to_bed'){compOn=false;compMode='place';t={x:-2.15,z:-1.35};}
-  else if(cmd==='to_window'){compOn=false;compMode='place';t={x:0,z:-2.15};}
-  else if(cmd==='to_sofa'){compOn=false;compMode='place';t={x:2.55,z:0.05};}
-  else if(cmd==='to_door'){compOn=false;compMode='place';t={x:0,z:0.72};}
+  else if(cmd.indexOf('move:')===0){ // wander23 Lumia virtual joystick: move:dx,dz,seconds
+    var pp=cmd.slice(5).split(','),dx=parseFloat(pp[0])||0,dz=parseFloat(pp[1])||0,sec=parseFloat(pp[2])||1.2;
+    compOn=true;compMode='move';compState='command';compJoy={x:dx,y:dz,until:Date.now()+sec*1000};
+    t={x:cs.x+dx*1.15,z:cs.z+dz*1.15};}
+  else if(cmd==='left'){compOn=true;compMode='move';compState='command';t={x:cs.x-0.95,z:cs.z};}
+  else if(cmd==='right'){compOn=true;compMode='move';compState='command';t={x:cs.x+0.95,z:cs.z};}
+  else if(cmd==='forward'){compOn=true;compMode='move';compState='command';t={x:cs.x,z:cs.z+0.75};}
+  else if(cmd==='back'){compOn=true;compMode='move';compState='command';t={x:cs.x,z:cs.z-0.75};}
+  else if(cmd==='to_bed'){compOn=true;compMode='place';compState='command';t={x:-2.15,z:-1.35};}
+  else if(cmd==='to_window'){compOn=true;compMode='place';compState='command';t={x:0,z:-2.15};}
+  else if(cmd==='to_sofa'){compOn=true;compMode='place';compState='command';t={x:2.55,z:0.05};}
+  else if(cmd==='to_door'){compOn=true;compMode='place';compState='command';t={x:0,z:0.72};}
   if(t){var wt=safeWalkTarget(t.x,t.z);cs.tx=wt.x;cs.tz=wt.z;cs.wait=0;cs.trip=true;}
-  window.__slCompanion={on:compOn,cmd:cmd,mode:compMode};
-};}catch(e){}
+  window.__slCompanion={on:compOn,cmd:cmd,mode:compMode,state:compState,hero:who};
+};
+window.__slCompanionJoy=function(x,y,sec){ // wander23 continuous virtual joystick for Lumia
+  compOn=true;compMode='move';compState='command';
+  compJoy={x:x||0,y:y||0,until:Date.now()+((sec||0.4)*1000)};
+  window.__slCompanion={on:true,cmd:'joy',mode:'move',state:compState,hero:compHero()};};
+}catch(e){}
+var compLabelEl=null;
+function compLabel(now){ // wander23 honest head label: Lumia controls this hero
+  try{
+    if(!compOn){if(compLabelEl)compLabelEl.style.display='none';return;}
+    if(!compLabelEl){compLabelEl=document.createElement('div');compLabelEl.id='sl-lumia-label';
+      compLabelEl.style.cssText='position:fixed;z-index:2147483001;pointer-events:none;transform:translate(-50%,-100%);'+
+      'background:rgba(12,40,44,.82);color:#ffd9e8;border:1px solid rgba(255,150,190,.65);border-radius:999px;'+
+      'padding:2px 10px;font:600 12px system-ui;white-space:nowrap';
+      document.body.appendChild(compLabelEl);}
+    var cs=heroState[compHero()],v=new THREE.Vector3(cs.x,1.95,cs.z).project(camera);
+    compLabelEl.style.display='block';
+    compLabelEl.style.left=((v.x*0.5+0.5)*window.innerWidth)+'px';
+    compLabelEl.style.top=((-v.y*0.5+0.5)*window.innerHeight)+'px';
+    compLabelEl.textContent=(_hotLang==='zh'?'♥ Lumia 陪你 · 控制中':'♥ Lumia with you');
+  }catch(e){}}
 var bubbleEl=null,bubbleWho='',bubbleUntil=0;
 var hotBadgeEl=null,hotBadgeT0=Date.now(),_hotBadgeLast=0;
 var _hotLang=(function(){try{var m=location.search.match(/lang=([a-zA-Z_-]+)/);
@@ -763,7 +803,7 @@ function _hotStatusText(){ // 192 Paul 18:54: update count / next
   ?((ls==='live')?(_hotLang==='zh'?'自動檢查':_hotLang==='ja'?'自動チェック':'auto-check')
    :(_hotLang==='zh'?'自動檢查 · 回RD開即時':_hotLang==='ja'?'自動チェック · RDでライブ':'auto-check · RD Live'))
   :(_hotLang==='zh'?'回RD點即時＋檢查熱更新':_hotLang==='ja'?'RDでライブ＋熱更新チェック':'RD: Live + Check hot update');
- var head='● wander22 · '+(_hotLang==='zh'?'自動更新':_hotLang==='ja'?'自動更新':'Auto update'); // wander21 one-line badge
+ var head='● wander23 · '+(_hotLang==='zh'?'Lumia陪我':_hotLang==='ja'?'Lumia一緒':'Lumia with you'); // wander21 one-line badge
  var _recv=(live&&typeof live.watcherAck==='number')?(' · recv '+live.watcherAck):'';
  return head+' · '+elapsed+'s'+_recv; // wander19 one short line both orientations
 }
@@ -960,7 +1000,7 @@ function updateInner(now){
   // wander19 protagonist auto-life tour: controlled hero visits
   // the living spots and dwells; any joystick input cancels the
   // walkTarget above and Paul always wins over auto mode.
-  if(idleT>1.2&&!joy.x&&!joy.y&&!walkTarget&&!waveActive(now)
+  if(!compOn&&idleT>1.2&&!joy.x&&!joy.y&&!walkTarget&&!waveActive(now) // wander23 companion ON: Paul hero does not tour away from Lumia
      &&now>(updateInner._autoDwellUntil||0)){
     ownPos.trips=(ownPos.trips||0)+1;
     var _life2=lifeSpotFor(ownPos,false);
@@ -1005,35 +1045,47 @@ function updateInner(now){
       // is damped (critically-damped style), never a per-frame snap
       // or sinusoidal circling -- that was the sudden shake.
       var cs=heroState[cfg[0]];
-      // 230 Lumia陪我: Yuna follows Solar (or controlled hero)
-      var compFollow=compOn&&cfg[0]==='yuna';
+      // wander23 Lumia陪我專屬控制: Lumia controls compHero() with
+      // her own state machine; general idle wander never touches her.
+      var compFollow=compOn&&cfg[0]===compHero();
+      var paulSpeed=speed,paulMoving=moving;
       if(compFollow){
-        var _sol=heroState[control]; // wander20 follow whoever Paul controls
-        if(!compSide||Math.abs(cs.x-_sol.x)>0.35)compSide=cs.x<=_sol.x?-1:1; // wander18 no side flip jitter
-        var _side=compSide;
-        var _ft=safeWalkTarget(_sol.x+_side*0.85,_sol.z+0.28);
-        if(insideCollider(_ft.x,_ft.z,0.24))_ft=safeWalkTarget(_sol.x+_side*0.70,_sol.z+0.62);
-        if(insideCollider(_ft.x,_ft.z,0.24))_ft=safeWalkTarget(_sol.x-_side*0.85,_sol.z+0.35);
-        cs.tx=_ft.x;cs.tz=_ft.z;cs.wait=0;cs.trip=true;
+        cs.wait=0; // no wait cycles: she moves or she stays, never auto-walks
+        if(compState==='listen'&&now>compListenUntil)compState='follow';
+        if(compState==='command'&&compJoy.until&&now>compJoy.until&&Math.hypot(cs.tx-cs.x,cs.tz-cs.z)<0.14)compState='follow';
+        if(compState==='come'||compState==='follow'||compState==='listen'){
+          var _ft=compBeside(cs,heroState[control]);
+          cs.tx=_ft.x;cs.tz=_ft.z;cs.trip=true;
+        }else if(compState==='stay'){cs.tx=cs.x;cs.tz=cs.z;}
+        // command: keep the joystick target set by __slCompanionSet
       }
       var cdx=cs.tx-cs.x,cdz=cs.tz-cs.z,cdist=Math.hypot(cdx,cdz);
-      if(cs.wait>0){cs.wait-=dt;}
-      else if(cdist<(compFollow?0.20:0.055)){ // wander18 calmer arrival
-        if(compFollow){cs.wait=0.4;} // wander18
-        else if(cfg[0]==='yuna'&&compMode){cs.wait=6;compMode='';}
-        else if(cs.trip)arrivePause(cs,false);
+      if(compFollow){
+        // hysteresis: arrive <0.14 and stay; start again >0.30 or Paul moves
+        if(cdist<0.14){compArrived=true;if(compState==='come')compState='follow';}
+        else if(cdist>0.30||paulMoving)compArrived=false;
+      }else if(cs.wait>0){cs.wait-=dt;}
+      else if(cdist<0.055){
+        if(cs.trip)arrivePause(cs,false);
         else{wanderTarget(cs,false);
           cdx=cs.tx-cs.x;cdz=cs.tz-cs.z;cdist=Math.hypot(cdx,cdz);}
       }
       var wantVx=0,wantVz=0;
-      if(cs.wait<=0&&cdist>0.005){
-        // Speed floor: pure dist-proportional speed spent seconds
-        // creeping the last 20cm (read as not moving). Ease out,
-        // but never below a visible stroll until arrival radius.
-        var cSpd=compFollow?Math.min(1.95,Math.max(0.40,cdist*2.4)):Math.min(cs.spd||0.68,Math.max(0.30,cdist*2.6)); // wander18 follow eased, can keep up
-        var cWp=steerAround(cs,cs.tx,cs.tz,0.24);
-        var cwx=cWp.x-cs.x,cwz=cWp.z-cs.z,cwd=Math.hypot(cwx,cwz)||1;
-        wantVx=cwx/cwd*cSpd;wantVz=cwz/cwd*cSpd;
+      if(compFollow){
+        if(!compArrived&&cdist>0.05){
+          var cSpd;
+          if(compState==='come')cSpd=Math.min(2.6,Math.max(1.25,cdist*2.2)); // run to Paul at once
+          else if(compState==='command')cSpd=Math.min(2.2,Math.max(0.85,cdist*2.6));
+          else cSpd=Math.min(2.6,Math.max(0.55,paulSpeed+cdist*1.8)); // follow: match Paul + catch up
+          var cWp=steerAround(cs,cs.tx,cs.tz,0.24);
+          var cwx=cWp.x-cs.x,cwz=cWp.z-cs.z,cwd=Math.hypot(cwx,cwz)||1;
+          wantVx=cwx/cwd*cSpd;wantVz=cwz/cwd*cSpd;
+        }
+      }else if(cs.wait<=0&&cdist>0.005){
+        var cSpd2=Math.min(cs.spd||0.68,Math.max(0.30,cdist*2.6));
+        var cWp2=steerAround(cs,cs.tx,cs.tz,0.24);
+        var cwx2=cWp2.x-cs.x,cwz2=cWp2.z-cs.z,cwd2=Math.hypot(cwx2,cwz2)||1;
+        wantVx=cwx2/cwd2*cSpd2;wantVz=cwz2/cwd2*cSpd2;
       }
       var ck=dampK(compFollow?3.4:3.2,dt); // wander20 follow accel keeps up, no drift
       cs.vx+=(wantVx-cs.vx)*ck;cs.vz+=(wantVz-cs.vz)*ck;
@@ -1048,8 +1100,8 @@ function updateInner(now){
         cs.faceSmooth=wrapPi(cs.faceSmooth+wrapPi(cWant-cs.faceSmooth)*dampK(4.5,dt));
       }else{ // idle: 230 companion faces Solar / wave faces viewer
         var cLook=(cs.lookFace!=null?cs.lookFace:camYaw);
-        if((compFollow||compMode)&&cfg[0]==='yuna'){
-          var _s2=heroState.solar;
+        if(compFollow){
+          var _s2=heroState[control]; // wander23 face Paul when beside him
           cLook=(compWaveUntil>now)?camYaw:Math.atan2(_s2.x-cs.x,_s2.z-cs.z);
         }
         cs.faceSmooth=wrapPi(cs.faceSmooth+wrapPi(cLook-cs.faceSmooth)*dampK(1.6,dt));
@@ -1058,10 +1110,10 @@ function updateInner(now){
       var cDir=sector(wrapPi(cs.faceSmooth-camYaw),cs.dir||'front',false);
       cs.dir=cDir;H.cdir=cDir;H.dir=cDir;
       var cMoving=cSpeed>0.045;
-      var compWave=cfg[0]==='yuna'&&compWaveUntil>now&&!cMoving;
-      var compDance=cfg[0]==='yuna'&&compDanceUntil>now&&!cMoving;
-      var compSitNow=!cMoving&&((cfg[0]==='yuna'&&compSit)||(cs.act==='sit'&&cs.wait>0.7)); // wander19 bed and sofa dwell sit
-      setFrame(H,heroKey(cfg[0],compWave?'front':cDir,cMoving,cSpeed>1.15,Math.floor(cs.phase/Math.PI)%2)); // wander20 Lumia runs beside Paul
+      var compWave=cfg[0]===compHero()&&compWaveUntil>now&&!cMoving;
+      var compDance=cfg[0]===compHero()&&compDanceUntil>now&&!cMoving;
+      var compSitNow=!cMoving&&((cfg[0]===compHero()&&compSit)||(!compFollow&&cs.act==='sit'&&cs.wait>0.7)); // wander19 bed and sofa dwell sit
+      setFrame(H,heroKey(cfg[0],compWave?'front':cDir,cMoving,cSpeed>1.15,Math.floor(cs.phase/Math.PI)%2)); // wander23 Lumia runs to/beside Paul, feet by speed
       place(H,cs.x,cs.z,(cMoving?Math.abs(Math.sin(cs.phase))*(cSpeed>1.15?0.026:0.016):0)+(compDance?Math.abs(Math.sin(now/130))*0.045:(compWave?Math.abs(Math.sin(now/150))*0.025:0))-(compSitNow?0.045:0),
         1+Math.sin(t*(1.25+cs.seed*0.06)+cs.seed)*0.005,1,0.97,0,
         Math.sin(t*0.62+cs.seed)*0.005);
@@ -1069,6 +1121,7 @@ function updateInner(now){
     }
     updateBlink(H,cfg[0],now,cfg[2]);
   });
+  compLabel(now); // wander23 head label follows Lumia hero
   PET_CFGS.forEach(function(cfg){ // 2.9.149 pets: own home anchors, no follow
     var H=meshes[cfg[0]],name=cfg[0];
     if(!petPos[name]){ // fixed home anchor, never beside controlled
@@ -1614,12 +1667,13 @@ function fbFrame(now){
     var ms=fbMember(who,i*1.3+0.7);
     var cWalk=false,cDir='front',cSpeed=0;
     if(!isCtl){
-      if(compOn&&who==='yuna'&&!isPet){ // wander20 DOM Lumia follow wins over wander
+      if(compOn&&who===compHero()&&!isPet){ // wander23 DOM Lumia runs beside Paul, no wander
         ms.tx=ctl.x+(ms.x<=ctl.x?-13:13);ms.ty=ctl.y+1.2;ms.wait=0;ms.trip=true;}
       var dx=ms.tx-ms.x,dy=ms.ty-ms.y,dd=Math.hypot(dx,dy);
       if(ms.wait>0)ms.wait-=dt;
       else if(dd<0.35){
-        if(ms.trip){ // arrived: pause here, own facing/sit
+        if(compOn&&who===compHero()&&!isPet){ms.wait=0;ms.trip=true;ms.tx=ms.x;ms.ty=ms.y;} // wander23 arrived: stay beside Paul, never wander off
+        else if(ms.trip){ // arrived: pause here, own facing/sit
           ms.trip=false;ms.tx=ms.x;ms.ty=ms.y;
           ms.wait=ms.pause!=null?ms.pause:2;
           ms.idleDir=['front','right','left'][Math.floor(hash01(ms.seed+2.3,(ms.trips||0)+7)*3)%3]; // 2.9.164 idle never back (3D parity)
@@ -1637,7 +1691,7 @@ function fbFrame(now){
       }
       var wvx=0,wvy=0;
       if(ms.wait<=0&&dd>0.05){
-        var sp=(compOn&&who==='yuna')?Math.min(26,Math.max(6,dd*3.2)):Math.min(isPet?11:9.5,Math.max(isPet?4.6:4.2,dd*3.8)); // wander20 DOM follow keeps up
+        var sp=(compOn&&who===compHero())?Math.min(30,Math.max(9,dd*3.4)):Math.min(isPet?11:9.5,Math.max(isPet?4.6:4.2,dd*3.8)); // wander20 DOM follow keeps up
         wvx=dx/dd*sp;wvy=dy/dd*sp;}
       ms.vx+=(wvx-ms.vx)*dampK(3.4,dt);ms.vy+=(wvy-ms.vy)*dampK(3.4,dt);
       if(Math.hypot(ms.vx,ms.vy)<0.05&&ms.wait>0){ms.vx=0;ms.vy=0;}
